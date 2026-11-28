@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Installationsplaner Pro v3.2.0 – PC Desktop Edition</title>
+  <title>Installationsplaner Pro v3.3.0 – PC Desktop Edition</title>
   <style>
     :root {
       --bg: #070c14;
@@ -4443,7 +4443,112 @@
     .qc-item.warn { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.08); }
     .qc-item.fail { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.09); }
     .qc-item.ok   { border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.07); }
+
+    /* === v3.3.0 PRO CAD: KABELTRASSEN, KANÄLE, ZWISCHENDECKE, DOPPELBODEN & PROFI-KABELZEICHNER === */
+    .cad-sub-float {
+      position: absolute;
+      left: 50%;
+      top: 56px;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 12px;
+      background: rgba(12, 18, 30, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: var(--shadow-float);
+      z-index: 20;
+      max-width: calc(100% - 20px);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-wrap: nowrap;
+    }
+    .cad-sub-float::-webkit-scrollbar { display: none; }
+    .cad-sub-float.show { display: flex; }
+    .cad-sub-float select, .cad-sub-float input[type="text"], .cad-sub-float input[type="number"] {
+      background: rgba(7, 11, 18, 0.92);
+      color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.30);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 11.2px;
+      font-weight: 700;
+      outline: none;
+    }
+    .cad-sub-float select:focus, .cad-sub-float input:focus { border-color: var(--accent); }
+    .cad-sub-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .cad-sub-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--line-strong);
+      flex-shrink: 0;
+    }
+    .room-tech-box {
+      background: rgba(12, 19, 34, 0.85);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .room-tech-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+    .room-tech-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .room-tech-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #38bdf8;
+    }
+    .room-tech-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .room-tech-num input {
+      width: 62px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: right;
+    }
+    body.ui-mobile .cad-sub-float {
+      top: 52px;
+      left: 8px;
+      right: 8px;
+      transform: none;
+      max-width: none;
+    }
   </style>
+
 
 </head>
 <body>
@@ -4519,6 +4624,7 @@
             <div class="menu-sec-lbl">2D CAD-Darstellung</div>
             <button id="btnToggleCadTheme" class="menu-item active">📄 CAD Plan</button>
             <button id="btnToggleLabels" class="menu-item active">🏷️ Labels</button>
+            <button id="btnToggleArchGrids" class="menu-item active">🔲 Decken-/Bodenraster</button>
             <button id="btnWallAngleMode" class="menu-item active">📐 Winkel: 15°</button>
             <button id="btnBgPlan" class="menu-item" data-menu-close>🖼️ Grundriss-Bild &amp; Maßstab</button>
             <div class="menu-divider"></div>
@@ -4619,10 +4725,11 @@
 
     <aside class="left-panel" id="leftPanel">
       <!-- Immer erreichbare 5-Icon-Schnellleiste -->
-      <div class="left-quick-strip" role="toolbar" aria-label="Schnellwerkzeuge">
-        <button type="button" class="qtool-btn active" data-qtool="select" title="Auswählen &amp; Verschieben (Wand oder Bauteil anklicken)">✋</button>
+      <div class="left-quick-strip" style="grid-template-columns:repeat(6,1fr);" role="toolbar" aria-label="Schnellwerkzeuge">
+        <button type="button" class="qtool-btn active" data-qtool="select" title="Auswählen &amp; Verschieben (Wand, Trasse, Kabel oder Bauteil anklicken)">✋</button>
         <button type="button" class="qtool-btn" data-qtool="wall" title="Wand ziehen">🧱</button>
-        <button type="button" class="qtool-btn" data-qtool="door" title="Tür setzen">🚪</button>
+        <button type="button" class="qtool-btn" data-qtool="tray" title="Kabeltrasse / Bodenkanal / Kabelkanal zeichnen (Taste T)">🛤️</button>
+        <button type="button" class="qtool-btn" data-qtool="cable" title="Leitung selbst zeichnen (Mehrpunkt-Kabelzug, Taste K)">〰️</button>
         <button type="button" class="qtool-btn" data-qtool="measure" title="Messen (Taste M)">📏</button>
         <button type="button" class="qtool-btn" data-qtool="erase" title="Löschen">🗑️</button>
       </div>
@@ -4668,7 +4775,8 @@
         <div class="tool-group-card">
           <div class="sec-title">Leitungen, Wege &amp; Bearbeitung</div>
           <div class="tool-grid">
-            <button class="tool-btn" data-tool="cable">〰️ Leitung</button>
+            <button class="tool-btn" data-tool="tray" title="Kabelrinne, Gitterrinne, Kabelleiter, E30-Trasse, Bodenkanal, Brüstungs- &amp; Kabelkanal zeichnen (Taste T)">🛤️ Trasse / Kanal</button>
+            <button class="tool-btn" data-tool="cable" title="Mehrpunkt-Leitung selbst zeichnen mit Fang an Bauteilen &amp; Trassen (Taste K)">〰️ Leitung (Pro)</button>
             <button class="tool-btn" data-tool="escape">🏃 Fluchtweg</button>
             <button class="tool-btn" data-tool="rotate">↻ Drehen (90°)</button>
             <button class="tool-btn" data-tool="measure" title="Strecke, ΔX, ΔY &amp; Winkel direkt messen (Taste M)">📏 Messen</button>
@@ -4729,6 +4837,75 @@
         <span class="dev-quick-title" id="wallQuickTitle">🧱 Wand</span>
         <select id="wallQuickTypeSelect" title="Wandtyp ändern"></select>
         <button type="button" id="btnWallQuickDel" class="danger" title="Wand löschen">🗑️</button>
+      </div>
+
+      <!-- v3.3.0 Schwebende Kabeltrassen- & Kanal-Leiste -->
+      <div class="cad-sub-float" id="trayFloatBar" aria-label="Kabeltrasse / Kanal konfigurieren">
+        <span class="cad-sub-lbl">🛤️ Trasse/Kanal:</span>
+        <select id="trayTypeSel" title="Trassen- oder Kanalsystem wählen"></select>
+        <select id="trayWidthSel" title="Breite in mm">
+          <option value="40">40 mm</option>
+          <option value="60">60 mm</option>
+          <option value="100">100 mm</option>
+          <option value="130">130 mm</option>
+          <option value="200" selected>200 mm</option>
+          <option value="250">250 mm</option>
+          <option value="300">300 mm</option>
+          <option value="400">400 mm</option>
+          <option value="500">500 mm</option>
+        </select>
+        <span class="cad-sub-lbl" style="color:var(--muted);">h=</span>
+        <input type="number" id="trayHeightInp" step="0.05" min="0" max="4.0" value="2.40" style="width:58px;" title="Montagehöhe in Metern (z.B. 2,40 m Decke / 0,02 m Boden / 0,95 m Brüstung)" />
+        <span class="cad-sub-sep"></span>
+        <button type="button" id="btnTrayUndoPt" style="padding:4px 8px; font-size:11px;">↶ Punkt</button>
+        <button type="button" id="btnTrayFinish" class="primary" style="padding:4px 9px; font-size:11px;">✓ Fertig</button>
+      </div>
+
+      <!-- v3.3.0 Schwebende Profi-Kabelzeichner-Leiste -->
+      <div class="cad-sub-float" id="cableFloatBar" aria-label="Manuelle Leitung konfigurieren">
+        <span class="cad-sub-lbl">〰️ Leitung:</span>
+        <select id="cabPresetSel" title="Leitungstyp &amp; Gewerk wählen"></select>
+        <select id="cabRouteModeSel" title="Zeichenmodus (90° Ortho / 45° Polar / Frei)">
+          <option value="ortho" selected>📐 90° Ortho</option>
+          <option value="polar">📏 45° Polar</option>
+          <option value="free">✏️ Frei</option>
+        </select>
+        <select id="cabElevSel" title="Verlege-Ebene / Höhe in 3D">
+          <option value="2.52">Decke (2,52 m)</option>
+          <option value="2.44">Zwischend. (2,44 m)</option>
+          <option value="2.40">Trasse (2,40 m)</option>
+          <option value="0.95">Brüstung (0,95 m)</option>
+          <option value="0.06">Boden/DB (0,06 m)</option>
+        </select>
+        <input type="text" id="cabTagInp" placeholder="Kreis/Tag (z.B. F1.1)" style="width:104px;" title="Beschriftung / Stromkreis-Kürzel" />
+        <button type="button" id="btnCabFlipElbow" style="padding:4px 7px; font-size:11px;" title="90°-Knick spiegeln (Taste Tab)">⇄ Knick</button>
+        <button type="button" id="btnCabUndoPt" style="padding:4px 8px; font-size:11px;">↶ Punkt</button>
+        <button type="button" id="btnCabFinish" class="primary" style="padding:4px 9px; font-size:11px;">✓ Fertig</button>
+      </div>
+
+      <!-- Quick-Bar für markierte Trasse/Kanal -->
+      <div class="dev-quick-bar" id="trayQuickBar">
+        <span class="dev-quick-title" id="trayQuickTitle">🛤️ Trasse</span>
+        <select id="trayQuickTypeSel" title="System ändern"></select>
+        <select id="trayQuickWidthSel" title="Breite (mm)">
+          <option value="40">40 mm</option><option value="60">60 mm</option><option value="100">100 mm</option>
+          <option value="130">130 mm</option><option value="200">200 mm</option><option value="250">250 mm</option>
+          <option value="300">300 mm</option><option value="400">400 mm</option><option value="500">500 mm</option>
+        </select>
+        <input type="number" id="trayQuickHeightInp" step="0.05" min="0" max="4.0" style="width:58px; padding:4px 6px; font-size:11.5px; background:#070b12; color:#fff; border:1px solid rgba(56,189,248,0.45); border-radius:7px;" title="Höhe (m)" />
+        <button type="button" id="btnTrayQuickDel" class="danger" title="Trasse/Kanal löschen">🗑️</button>
+      </div>
+
+      <!-- Quick-Bar für markierte Leitung -->
+      <div class="dev-quick-bar" id="cableQuickBar">
+        <span class="dev-quick-title" id="cableQuickTitle">〰️ Leitung</span>
+        <select id="cabQuickPresetSel" title="Kabeltyp ändern"></select>
+        <input type="text" id="cabQuickTagInp" placeholder="Tag" style="width:74px; padding:4px 6px; font-size:11.5px; background:#070b12; color:#fff; border:1px solid rgba(56,189,248,0.45); border-radius:7px;" />
+        <select id="cabQuickElevSel" title="Verlegehöhe (m)">
+          <option value="2.52">2,52 m</option><option value="2.44">2,44 m</option><option value="2.40">2,40 m</option>
+          <option value="0.95">0,95 m</option><option value="0.06">0,06 m</option>
+        </select>
+        <button type="button" id="btnCabQuickDel" class="danger" title="Leitung löschen">🗑️</button>
       </div>
 
       <div class="hud-bar" id="hudBar">
@@ -4808,6 +4985,7 @@
         </div>
         <div class="info-card" id="addrListCard"></div>
         <div class="info-card" id="bomCard"></div>
+        <div class="info-card" id="trayBomCard"></div>
         <div class="info-card" id="cableCard"></div>
       </div>
     </aside>
@@ -4836,6 +5014,17 @@
     <div class="floor-toggle">
       <button type="button" id="btnFloorWood" class="active" style="justify-content:center;">🪵 Parkett / Holz</button>
       <button type="button" id="btnFloorTile" style="justify-content:center;">⬜ Fliesen</button>
+    </div>
+    <div class="room-tech-box">
+      <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent);">🏗️ Ausbau: Zwischendecke &amp; Zwischenboden (2D &amp; 3D)</div>
+      <div class="room-tech-row">
+        <label><input type="checkbox" id="chkRoomFalseCeiling" /> Abgehängte Zwischendecke (OWA)</label>
+        <span class="room-tech-num">UK <input type="number" id="inpRoomCeilingH" step="0.05" min="1.90" max="2.60" value="2.35" /> m</span>
+      </div>
+      <div class="room-tech-row">
+        <label><input type="checkbox" id="chkRoomRaisedFloor" /> Zwischenboden / Doppelboden</label>
+        <span class="room-tech-num">+ <input type="number" id="inpRoomRaisedH" step="0.05" min="0.08" max="0.60" value="0.20" /> m</span>
+      </div>
     </div>
     <div class="modal-actions">
       <button type="button" id="btnRoomCancel">Abbrechen</button>
@@ -5983,6 +6172,7 @@
   <button type="button" class="cad-ctx-btn" id="ctxDuplicate"><span>📋 Duplizieren</span><kbd>Strg+D</kbd></button>
   <button type="button" class="cad-ctx-btn danger-ctx" id="ctxDelete"><span>🗑️ Löschen</span><kbd>Entf</kbd></button>
   <div style="height:1px; background:rgba(148,163,184,0.14); margin:3px 4px;"></div>
+  <button type="button" class="cad-ctx-btn" id="ctxEditRoom"><span>🏗️ Raum / Zwischendecke / Doppelboden</span><kbd>E</kbd></button>
   <button type="button" class="cad-ctx-btn" id="ctxFit"><span>🎯 Plan zentrieren</span><kbd>F</kbd></button>
   <button type="button" class="cad-ctx-btn" id="ctxPlanCheck"><span>🩺 Plan-Qualitätscheck</span><kbd>Q</kbd></button>
 </div>
@@ -6019,7 +6209,7 @@
 
 <div class="v30-debug-banner" id="v30DebugBanner" role="region" aria-label="Debug-Konsole">
   <div class="v30-debug-head">
-    <span>🐞 Debug-Konsole (v3.2.0)</span>
+    <span>🐞 Debug-Konsole (v3.3.0)</span>
     <span id="v30DebugMeta" style="font-weight:600; color:#fca5a5;"></span>
   </div>
   <pre id="v30DebugLog" style="white-space:pre-wrap; word-break:break-word;"></pre>
@@ -6272,6 +6462,10 @@
     { id: 'uv',       gw: 'elektro', name: 'Unterverteilung (UV)',      din: 'DIN EN 60617', power: 0,    cab: 'NYM-J 5x10',  h: 1.45, mount: 'wall',    color: '#a78bfa', model: 'uv' },
     { id: 'hv',       gw: 'elektro', name: 'Zählerschrank / HV',        din: 'DIN VDE 0603', power: 0,    cab: 'NYM-J 5x16',  h: 1.35, mount: 'wall',    color: '#8b5cf6', model: 'hv' },
     { id: 'riser',    gw: 'elektro', name: 'Steigschacht (E / BMA / IT)', din: 'DIN 18015', power: 0, cab: 'Steigleitung KG–DG', h: 0.0, mount: 'floor', color: '#f59e0b', model: 'riser', fw: 0.52, fd: 0.52, fh: 2.65 },
+    { id: 'bodentank',     gw: 'elektro', name: 'Bodentank / Unterflurbox 9-fach', din: 'DIN EN 50085', power: 3680, cab: 'NYM-J 3x2,5 + 2xCat.6A', h: 0.0, mount: 'floor', color: '#0ea5e9', model: 'bodentank', fw: 0.34, fd: 0.34, fh: 0.05 },
+    { id: 'uzk',           gw: 'elektro', name: 'Unterflur-Zugkasten (Bodenkanal)', din: 'DIN EN 50085', power: 0,    cab: 'Bodenkanal-Abzweig',   h: 0.0, mount: 'floor', color: '#64748b', model: 'uzk',       fw: 0.30, fd: 0.30, fh: 0.04 },
+    { id: 'energiesaeule', gw: 'elektro', name: 'Medien-/Energiesäule (Boden–Decke)', din: 'DIN EN 50085', power: 3680, cab: 'NYM + Cat.6A',       h: 0.0, mount: 'floor', color: '#38bdf8', model: 'energiesaeule', fw: 0.20, fd: 0.16, fh: 2.65 },
+    { id: 'brandschott',   gw: 'bma', sub: '🧯 Brandschutz, Fluchttür & Rettungsweg', bhe: 'S90', name: 'Brandschott S90 (Kabelabschottung)', din: 'DIN 4102-9', power: 0, cab: 'Schottung F90/S90', h: 2.38, mount: 'wall', color: '#dc2626', model: 'brandschott' },
     { id: 'abzweig',  gw: 'elektro', name: 'Abzweigdose (UP)',          din: 'DIN EN 60617', power: 0,    cab: 'NYM-J 5x1,5', h: 2.35, mount: 'wall',    color: '#94a3b8', model: 'abzweig' },
 
     // --- BRANDMELDETECHNIK (BMA – BHE 06/2023, DIN 14675, VDE 0833-2, RWA) ---
@@ -6439,6 +6633,7 @@
       cables: data.cables || [],
       escapeRoutes: data.escapeRoutes || [],
       notes: data.notes || [],
+      trays: data.trays || [],
       bgImage: data.bgImage || null
     };
   }
@@ -6454,7 +6649,8 @@
         devices: p.devices || [],
         cables: p.cables || [],
         escapeRoutes: p.escapeRoutes || [],
-        notes: p.notes || []
+        notes: p.notes || [],
+        trays: p.trays || []
       });
       p.floors = [eg];
       p.activeFloorId = eg.id;
@@ -6470,11 +6666,12 @@
     fl.windows = fl.windows || []; fl.devices = fl.devices || []; fl.cables = fl.cables || [];
     fl.escapeRoutes = fl.escapeRoutes || [];
     fl.notes = fl.notes || [];
+    fl.trays = fl.trays || [];
     if (fl.bgImage === undefined) fl.bgImage = null;
     // Synchronisiere top-level Aliase auf die aktive Etage (falls Code p.walls etc. direkt nutzt)
     p.rooms = fl.rooms; p.walls = fl.walls; p.doors = fl.doors;
     p.windows = fl.windows; p.devices = fl.devices; p.cables = fl.cables;
-    p.escapeRoutes = fl.escapeRoutes; p.notes = fl.notes;
+    p.escapeRoutes = fl.escapeRoutes; p.notes = fl.notes; p.trays = fl.trays;
     return p;
   }
 
@@ -6490,6 +6687,7 @@
     if (Array.isArray(p.cables)) fl.cables = p.cables;
     if (Array.isArray(p.escapeRoutes)) fl.escapeRoutes = p.escapeRoutes;
     if (Array.isArray(p.notes)) fl.notes = p.notes;
+    if (Array.isArray(p.trays)) fl.trays = p.trays;
   }
 
   function getActiveFloor(p) {
@@ -6947,6 +7145,148 @@
   }
   var activeWallType = 'masonry';
   var selectedWallIdx = -1;
+  var showArchGrids = true;
+  var selectedTrayIdx = -1;
+  var selectedCableIdx = -1;
+  var activeTrayType = 'kabelrinne';
+  var activeTrayWidthMm = 200;
+  var activeTrayHeightM = 2.40;
+  var trayChain = null;   // { pts: [[x,y],...], hover: {x,y,snapped} }
+  var cableChain = null;  // { pts: [[x,y],...], drops: [...], hover: {x,y,snapped,devName}, flipElbow: false }
+  var activeCablePreset = 'nym3x15';
+  var activeCableRouteMode = 'ortho';
+  var activeCableElev = 2.52;
+
+  var TRAY_TYPES = {
+    kabelrinne:      { id: 'kabelrinne',      code: 'KR',  name: 'Kabelrinne (Decke, gelocht)',    defWidth: 200, defH: 2.40, profH: 0.06, colPaper: '#475569', colDark: '#94a3b8', col3d: [0.74, 0.78, 0.84], metallic: true },
+    gitterrinne:     { id: 'gitterrinne',     code: 'GR',  name: 'Gitterrinne (Draht, Decke)',     defWidth: 200, defH: 2.42, profH: 0.055,colPaper: '#0369a1', colDark: '#38bdf8', col3d: [0.78, 0.84, 0.90], metallic: true },
+    kabelleiter:     { id: 'kabelleiter',     code: 'KL',  name: 'Kabelleiter (Schwerlast)',       defWidth: 300, defH: 2.45, profH: 0.08, colPaper: '#334155', colDark: '#cbd5e1', col3d: [0.64, 0.69, 0.76], metallic: true },
+    trasse_e30:      { id: 'trasse_e30',      code: 'E30', name: 'Brandschutztrasse E30 / E90',    defWidth: 200, defH: 2.46, profH: 0.06, colPaper: '#dc2626', colDark: '#f97316', col3d: [0.90, 0.32, 0.14], metallic: true },
+    bodenkanal:      { id: 'bodenkanal',      code: 'UFK', name: 'Bodenkanal / Unterflur (EST)',   defWidth: 250, defH: 0.02, profH: 0.03, colPaper: '#0f766e', colDark: '#2dd4bf', col3d: [0.68, 0.73, 0.80], metallic: true },
+    bruestungskanal: { id: 'bruestungskanal', code: 'BRK', name: 'Brüstungskanal (Wand 0,95 m)',   defWidth: 130, defH: 0.95, profH: 0.11, colPaper: '#1d4ed8', colDark: '#60a5fa', col3d: [0.90, 0.93, 0.97], metallic: false },
+    kabelkanal:      { id: 'kabelkanal',      code: 'LFK', name: 'Kabelkanal / LFK (AP-Wand)',     defWidth: 60,  defH: 2.25, profH: 0.06, colPaper: '#6d28d9', colDark: '#c084fc', col3d: [0.95, 0.96, 0.98], metallic: false },
+    leerrohr:        { id: 'leerrohr',        code: 'M25', name: 'Installationsrohr / Leerrohr',   defWidth: 40,  defH: 2.35, profH: 0.03, colPaper: '#64748b', colDark: '#94a3b8', col3d: [0.58, 0.62, 0.68], metallic: false }
+  };
+  var TRAY_TYPE_ORDER = ['kabelrinne', 'gitterrinne', 'kabelleiter', 'trasse_e30', 'bodenkanal', 'bruestungskanal', 'kabelkanal', 'leerrohr'];
+  function getTrayTypeSpec(t) { return TRAY_TYPES[t] || TRAY_TYPES.kabelrinne; }
+
+  var CABLE_PRESETS = {
+    nym3x15:  { id: 'nym3x15',  name: 'NYM-J 3×1,5 (Steckd./Licht)',  gw: 'elektro', color: '#38bdf8', e30: false, isLoop: false, defTag: 'F1.1' },
+    nym5x15:  { id: 'nym5x15',  name: 'NYM-J 5×1,5 (Schalter/Dauer)', gw: 'elektro', color: '#0ea5e9', e30: false, isLoop: false, defTag: 'F1.3' },
+    nym5x25:  { id: 'nym5x25',  name: 'NYM-J 5×2,5 (Herd / CEE 400V)',gw: 'elektro', color: '#f97316', e30: false, isLoop: false, defTag: 'F2.1' },
+    nym5x10:  { id: 'nym5x10',  name: 'NYM-J 5×10 (UV-Zuleitung)',    gw: 'elektro', color: '#a855f7', e30: false, isLoop: false, defTag: 'ZUL'  },
+    bma_loop: { id: 'bma_loop', name: 'J-Y(St)Y 2×2×0,8 (BMA-Loop)',  gw: 'bma',     color: '#ef4444', e30: false, isLoop: true,  defTag: 'Loop 1' },
+    bma_e30:  { id: 'bma_e30',  name: 'FE180/E30 2×1,5 (Alarm/FIZ)',  gw: 'bma',     color: '#ea580c', e30: true,  isLoop: false, defTag: 'E30'  },
+    ema_bus:  { id: 'ema_bus',  name: 'I-Y(St)Y 4×2×0,8 (EMA-Bus)',   gw: 'ema',     color: '#a855f7', e30: false, isLoop: false, defTag: 'EMA'  },
+    cat6a:    { id: 'cat6a',    name: 'Cat.6A S/FTP (Netzwerk LAN)',  gw: 'netz',    color: '#22c55e', e30: false, isLoop: false, defTag: 'LAN'  },
+    lwl:      { id: 'lwl',      name: 'LWL OM4 Glasfaser (Backbone)', gw: 'netz',    color: '#06b6d4', e30: false, isLoop: true,  defTag: 'LWL'  },
+    koax:     { id: 'koax',     name: 'Koax 120 dB (SAT / TV)',       gw: 'sat',     color: '#fbbf24', e30: false, isLoop: false, defTag: 'SAT'  }
+  };
+  var CABLE_PRESET_ORDER = ['nym3x15', 'nym5x15', 'nym5x25', 'nym5x10', 'bma_loop', 'bma_e30', 'ema_bus', 'cat6a', 'lwl', 'koax'];
+  function getCablePreset(id) { return CABLE_PRESETS[id] || CABLE_PRESETS.nym3x15; }
+
+  function polyLengthM(pts) {
+    var s = 0;
+    for (var i = 0; i < (pts ? pts.length - 1 : 0); i++) {
+      s += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+    }
+    return s;
+  }
+
+  function drawTray2D(ctx, tr, toScr, z, isPaper, isSel) {
+    var sp = getTrayTypeSpec(tr.type);
+    var pts = tr.pts || [[tr.x1, tr.y1], [tr.x2, tr.y2]];
+    if (pts.length < 2) return;
+    var wPx = Math.max(6, ((Number(tr.widthMm) || sp.defWidth) / 1000) * z);
+    var halfW = wPx * 0.5;
+    var strokeCol = isSel ? '#0284c7' : (isPaper ? sp.colPaper : sp.colDark);
+
+    ctx.save();
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = toScr(pts[i][0], pts[i][1]);
+      var b = toScr(pts[i + 1][0], pts[i + 1][1]);
+      var dx = b.x - a.x, dy = b.y - a.y;
+      var segPx = Math.hypot(dx, dy);
+      if (segPx < 2) continue;
+      var ang = Math.atan2(dy, dx);
+
+      ctx.save();
+      ctx.translate(a.x, a.y);
+      ctx.rotate(ang);
+
+      // Füllung (leicht transparent, damit Räume/Symbole lesbar bleiben)
+      ctx.fillStyle = isSel
+        ? 'rgba(14, 165, 233, 0.24)'
+        : (tr.type === 'trasse_e30'
+          ? 'rgba(239, 68, 68, 0.14)'
+          : (tr.type === 'bodenkanal'
+            ? 'rgba(20, 184, 166, 0.14)'
+            : (isPaper ? 'rgba(148, 163, 184, 0.18)' : 'rgba(148, 163, 184, 0.14)')));
+      ctx.fillRect(0, -halfW, segPx, wPx);
+
+      // Seitenwangen (bei Bodenkanal gestrichelt nach DIN!)
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = isSel ? 2.2 : (tr.type === 'leerrohr' ? 1.4 : 1.5);
+      if (tr.type === 'bodenkanal') ctx.setLineDash([7, 4]);
+      ctx.beginPath();
+      ctx.moveTo(0, -halfW); ctx.lineTo(segPx, -halfW);
+      ctx.moveTo(0,  halfW); ctx.lineTo(segPx,  halfW);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Typ-spezifische CAD-Innenzeichnung (Sprossen, Gitter, Mittellinie, Schraffur)
+      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = isSel ? '#0284c7' : (isPaper ? strokeCol : strokeCol);
+      if (tr.type === 'kabelleiter' || tr.type === 'kabelrinne' || tr.type === 'trasse_e30') {
+        var stepR = Math.max(9, z * (tr.type === 'kabelleiter' ? 0.30 : 0.45));
+        ctx.beginPath();
+        for (var rx = stepR * 0.5; rx < segPx - 3; rx += stepR) {
+          ctx.moveTo(rx, -halfW); ctx.lineTo(rx, halfW);
+        }
+        ctx.stroke();
+      } else if (tr.type === 'gitterrinne') {
+        var stepG = Math.max(8, z * 0.25);
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(segPx, 0);
+        for (var gx = stepG * 0.5; gx < segPx - 2; gx += stepG) {
+          ctx.moveTo(gx, -halfW); ctx.lineTo(gx, halfW);
+        }
+        ctx.stroke();
+      } else if (tr.type === 'bodenkanal' || tr.type === 'bruestungskanal') {
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(segPx, 0); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+
+    // Beschriftungs-Badge am längsten Segment (z.B. "KR 200 · 4,8 m")
+    if (z >= 30) {
+      var bestI = 0, bestL = 0;
+      for (var bi = 0; bi < pts.length - 1; bi++) {
+        var bl = Math.hypot(pts[bi + 1][0] - pts[bi][0], pts[bi + 1][1] - pts[bi][1]);
+        if (bl > bestL) { bestL = bl; bestI = bi; }
+      }
+      var sA = toScr(pts[bestI][0], pts[bestI][1]);
+      var sB = toScr(pts[bestI + 1][0], pts[bestI + 1][1]);
+      if (Math.hypot(sB.x - sA.x, sB.y - sA.y) >= 48) {
+        var mx = (sA.x + sB.x) * 0.5, my = (sA.y + sB.y) * 0.5;
+        var totalM = polyLengthM(pts);
+        var txt = sp.code + ' ' + (tr.widthMm || sp.defWidth) + ' · ' + totalM.toFixed(1).replace('.', ',') + 'm';
+        ctx.font = '700 8.5px sans-serif';
+        var tw = ctx.measureText(txt).width + 8;
+        ctx.fillStyle = isPaper ? 'rgba(255,255,255,0.92)' : 'rgba(9,14,24,0.90)';
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 0.9;
+        ctx.fillRect(mx - tw * 0.5, my - 7, tw, 14);
+        ctx.strokeRect(mx - tw * 0.5, my - 7, tw, 14);
+        ctx.fillStyle = strokeCol;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(txt, mx, my + 0.5);
+      }
+    }
+    ctx.restore();
+  }
   var selectedDevIdx = -1;
   var selectedNoteIdx = -1;
   var hover2D = null;
@@ -8342,6 +8682,32 @@
           pushCylinderY(bGlow, wx + 0.09, rBot, rTop, wz + 0.09, 0.022, 10, [0.98, 0.75, 0.14]);
           break;
         }
+        case 'bodentank': {
+          // Gebürsteter Edelstahl-Bodentank im Estrich/Doppelboden + Kabelauslass
+          pushOrientedBox(bMetal, null, wx, 0.016, wz, [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.17, 0.016, 0.17, [0.72, 0.76, 0.82]);
+          pushOrientedBox(bSolid, null, wx, 0.034, wz, [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.14, 0.006, 0.14, [0.22, 0.27, 0.34]);
+          pushOrientedBox(bGlow,  null, wx, 0.039, wz + 0.09, [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.08, 0.004, 0.02, [0.22, 0.74, 0.97]);
+          break;
+        }
+        case 'uzk': {
+          pushOrientedBox(bMetal, null, wx, 0.014, wz, [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.15, 0.014, 0.15, [0.58, 0.63, 0.70]);
+          break;
+        }
+        case 'energiesaeule': {
+          // Boden-Decke Alu-Mediensäule mit Steckdosen- & Datenfeldern
+          var colH = Math.min(wallH, 2.65);
+          pushOrientedBox(bMetal, null, wx, colH * 0.5, wz, [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.075, colH * 0.5, 0.065, [0.78, 0.82, 0.88]);
+          pushOrientedBox(bSolid, null, wx, 0.85, wz + 0.068, [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.055, 0.26, 0.008, [0.16, 0.20, 0.26]);
+          pushOrientedBox(bGlow,  null, wx, 0.96, wz + 0.074, [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.038, 0.025, 0.004, [0.22, 0.74, 0.97]);
+          pushOrientedBox(bMetal, null, wx, 0.02, wz, [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.11, 0.02, 0.10, dark);
+          break;
+        }
+        case 'brandschott': {
+          // Brandschott S90 Wanddurchführung mit rotem Warnrahmen
+          placeWallBox(0.38, 0.22, 0.08, null, [0.85, 0.14, 0.14], false);
+          pushOrientedBox(bSolid, null, wx + nx * 0.084, y, wz + nz * 0.084, right, up, norm, 0.15, 0.07, 0.008, [0.95, 0.92, 0.88]);
+          break;
+        }
 
         // --- REALISTISCHE 3D-MÖBEL (auf Boden y = 0, drehbar mit dev.rot) ---
         case 'f_kitchen':
@@ -8497,6 +8863,111 @@
         [tipX - tx * 0.22 - nx * 0.16, 0.024, tipZ - tz * 0.22 - nz * 0.16],
         [0, 1, 0], [0.5, 0], [0, 1], [1, 1], [0.85, 1.0, 0.88]
       );
+    });
+
+    // 4c. v3.3.0 ZWISCHENDECKEN (Abgehängte OWA-Decken) & ZWISCHENBÖDEN (Doppelboden) IN 3D
+    var bFalseCeil = getBatch(trn, 'false_ceil', null, 0.42, 0.06, 8.0);
+    (curFl.rooms || []).forEach(function (r) {
+      // Zwischenboden / Doppelboden (erhöhte 60x60 Plattform mit Unterbau-Kante)
+      if (r.raisedFloor) {
+        var rfh = Math.max(0.08, Math.min(0.60, Number(r.raisedFloorH) || 0.20));
+        pushOrientedBox(bSolid, null, r.x + r.w * 0.5, rfh * 0.5, r.y + r.h * 0.5, [1, 0, 0], [0, 1, 0], [0, 0, 1], r.w * 0.5 - 0.02, rfh * 0.5, r.h * 0.5 - 0.02, [0.24, 0.29, 0.36]);
+        pushQuad(bTile,
+          [r.x + 0.02, rfh + 0.005, r.y + r.h - 0.02], [r.x + r.w - 0.02, rfh + 0.005, r.y + r.h - 0.02],
+          [r.x + r.w - 0.02, rfh + 0.005, r.y + 0.02], [r.x + 0.02, rfh + 0.005, r.y + 0.02],
+          [0, 1, 0], [0, r.h * 1.66], [r.w * 1.66, r.h * 1.66], [r.w * 1.66, 0], [0, 0], [0.88, 0.92, 0.96]
+        );
+      }
+      // Abgehängte Zwischendecke (OWA-Raster – halbtransparent damit Trassen im Deckenhohlraum sichtbar bleiben!)
+      if (r.falseCeiling && (!cutWalls3D || viewMode === 'walk') && showArchGrids) {
+        var ch = Math.max(1.90, Math.min(wallH - 0.08, Number(r.ceilingH) || 2.35));
+        pushQuad(bFalseCeil,
+          [r.x + 0.04, ch, r.y + 0.04], [r.x + r.w - 0.04, ch, r.y + 0.04],
+          [r.x + r.w - 0.04, ch, r.y + r.h - 0.04], [r.x + 0.04, ch, r.y + r.h - 0.04],
+          [0, -1, 0], [0, 0], [1, 0], [1, 1], [0, 1], [0.92, 0.95, 0.99]
+        );
+        pushQuad(bFalseCeil,
+          [r.x + 0.04, ch + 0.015, r.y + r.h - 0.04], [r.x + r.w - 0.04, ch + 0.015, r.y + r.h - 0.04],
+          [r.x + r.w - 0.04, ch + 0.015, r.y + 0.04], [r.x + 0.04, ch + 0.015, r.y + 0.04],
+          [0, 1, 0], [0, 0], [1, 0], [1, 1], [0, 1], [0.86, 0.90, 0.96]
+        );
+        // OWA T-Profil-Tragschienen (alle 0,625 m) + Abhänger zur Rohdecke
+        var gxStep = 0.625;
+        for (var cx = r.x + gxStep; cx < r.x + r.w - 0.1; cx += gxStep) {
+          pushOrientedBox(bMetal, null, cx, ch + 0.008, r.y + r.h * 0.5, [0, 0, 1], [0, 1, 0], [1, 0, 0], r.h * 0.5 - 0.05, 0.01, 0.012, [0.76, 0.80, 0.85]);
+        }
+        for (var cz = r.y + gxStep; cz < r.y + r.h - 0.1; cz += gxStep) {
+          pushOrientedBox(bMetal, null, r.x + r.w * 0.5, ch + 0.008, cz, [1, 0, 0], [0, 1, 0], [0, 0, 1], r.w * 0.5 - 0.05, 0.01, 0.012, [0.76, 0.80, 0.85]);
+        }
+        // Gewindestangen-Abhänger in den Raumecken
+        var hangH = wallH - ch;
+        if (hangH > 0.06) {
+          [[r.x + 0.5, r.y + 0.5], [r.x + r.w - 0.5, r.y + 0.5], [r.x + 0.5, r.y + r.h - 0.5], [r.x + r.w - 0.5, r.y + r.h - 0.5]].forEach(function (hp) {
+            if (hp[0] > r.x + 0.1 && hp[0] < r.x + r.w - 0.1 && hp[1] > r.y + 0.1 && hp[1] < r.y + r.h - 0.1) {
+              pushCylinderY(bMetal, hp[0], ch, wallH, hp[1], 0.008, 6, [0.65, 0.70, 0.76]);
+            }
+          });
+        }
+      }
+    });
+
+    // 4d. v3.3.0 KABELTRASSEN, GITTERRINNEN, KABELLEITERN, BODEN-, BRÜSTUNGS- & KABELKANÄLE IN 3D
+    (curFl.trays || []).forEach(function (tr) {
+      var sp = getTrayTypeSpec(tr.type);
+      var pts = tr.pts || [[tr.x1, tr.y1], [tr.x2, tr.y2]];
+      if (pts.length < 2) return;
+      var wM = Math.max(0.04, (Number(tr.widthMm) || sp.defWidth) / 1000);
+      var hM = tr.heightM !== undefined ? Number(tr.heightM) : sp.defH;
+      if (hM > wallH - 0.05 && cutWalls3D && viewMode === '3d') return;
+      var zPos = Math.min(hM, wallH - 0.05);
+      var profH = sp.profH || 0.06;
+      var col3 = sp.col3d || [0.72, 0.76, 0.82];
+      var batchT = sp.metallic ? bMetal : bSolid;
+
+      for (var k = 0; k < pts.length - 1; k++) {
+        var ax = pts[k][0], az = pts[k][1], bx = pts[k + 1][0], bz = pts[k + 1][1];
+        var segL = Math.hypot(bx - ax, bz - az);
+        if (segL < 0.04) continue;
+        var dtx = (bx - ax) / segL, dtz = (bz - az) / segL;
+        var dnx = -dtz, dnz = dtx;
+        var mx = (ax + bx) * 0.5, mz = (az + bz) * 0.5;
+
+        if (tr.type === 'kabelrinne' || tr.type === 'gitterrinne' || tr.type === 'kabelleiter' || tr.type === 'trasse_e30') {
+          // Realistische U-Profil-Kabeltrasse: Bodenblech + 2 Seitenholme + Gewindestangen zur Rohdecke
+          pushOrientedBox(batchT, null, mx, zPos, mz, [dtx, 0, dtz], [0, 1, 0], [dnx, 0, dnz], segL * 0.5, 0.008, wM * 0.5, col3);
+          pushOrientedBox(batchT, null, mx + dnx * (wM * 0.48), zPos + profH * 0.5, mz + dnz * (wM * 0.48), [dtx, 0, dtz], [0, 1, 0], [dnx, 0, dnz], segL * 0.5, profH * 0.5, 0.009, col3);
+          pushOrientedBox(batchT, null, mx - dnx * (wM * 0.48), zPos + profH * 0.5, mz - dnz * (wM * 0.48), [dtx, 0, dtz], [0, 1, 0], [dnx, 0, dnz], segL * 0.5, profH * 0.5, 0.009, col3);
+          // Sprossen / Quertraversen alle 0,40 m + Decken-Abhänger alle 1,50 m
+          var rungs = Math.max(1, Math.floor(segL / 0.45));
+          for (var ri = 1; ri <= rungs; ri++) {
+            var rf = ri / (rungs + 1);
+            var rx = ax + (bx - ax) * rf, rz = az + (bz - az) * rf;
+            pushOrientedBox(bSolid, null, rx, zPos + 0.012, rz, [dtx, 0, dtz], [0, 1, 0], [dnx, 0, dnz], 0.012, 0.006, wM * 0.46, tr.type === 'trasse_e30' ? [0.95, 0.25, 0.14] : [0.45, 0.50, 0.58]);
+          }
+          var hangers = Math.max(1, Math.floor(segL / 1.50));
+          var topY = wallH;
+          if (topY > zPos + 0.06) {
+            for (var hi = 1; hi <= hangers; hi++) {
+              var hf = hi / (hangers + 1);
+              var hx = ax + (bx - ax) * hf, hz = az + (bz - az) * hf;
+              pushCylinderY(bMetal, hx + dnx * (wM * 0.46), zPos, topY, hz + dnz * (wM * 0.46), 0.007, 6, [0.58, 0.63, 0.70]);
+              pushCylinderY(bMetal, hx - dnx * (wM * 0.46), zPos, topY, hz - dnz * (wM * 0.46), 0.007, 6, [0.58, 0.63, 0.70]);
+            }
+          }
+        } else if (tr.type === 'bodenkanal') {
+          // Bündiger Edelstahl-Unterflurkanal im Boden (Estrich-Deckel)
+          pushOrientedBox(bMetal, null, mx, Math.max(0.012, zPos), mz, [dtx, 0, dtz], [0, 1, 0], [dnx, 0, dnz], segL * 0.5, 0.012, wM * 0.5, [0.68, 0.73, 0.80]);
+          pushOrientedBox(bSolid, null, mx, Math.max(0.025, zPos + 0.013), mz, [dtx, 0, dtz], [0, 1, 0], [dnx, 0, dnz], segL * 0.5, 0.003, wM * 0.06, [0.22, 0.26, 0.32]);
+        } else if (tr.type === 'leerrohr') {
+          pushOrientedBox(bSolid, null, mx, zPos, mz, [dtx, 0, dtz], [0, 1, 0], [dnx, 0, dnz], segL * 0.5, 0.016, 0.016, col3);
+        } else {
+          // Brüstungskanal (BRK) oder Kabelkanal (LFK)
+          pushOrientedBox(batchT, null, mx, zPos, mz, [dtx, 0, dtz], [0, 1, 0], [dnx, 0, dnz], segL * 0.5, profH * 0.5, wM * 0.5, col3);
+          if (tr.type === 'bruestungskanal') {
+            pushOrientedBox(bSolid, null, mx + dnx * (wM * 0.51), zPos, mz + dnz * (wM * 0.51), [dtx, 0, dtz], [0, 1, 0], [dnx, 0, dnz], segL * 0.5, profH * 0.32, 0.005, [0.95, 0.97, 0.99]);
+          }
+        }
+      }
     });
 
     // 5. Realistische Leitungsrohre im 3D-Raum (Installationszonen + vertikale Steigleitungen)
@@ -10717,6 +11188,29 @@
           for (var py2 = tl.y; py2 < tl.y + rh; py2 += ps2) { ctx2d.beginPath(); ctx2d.moveTo(tl.x, py2); ctx2d.lineTo(tl.x + rw, py2); ctx2d.stroke(); }
         }
       }
+      // v3.3.0 Zwischendecke (OWA 62,5 cm) & Zwischenboden / Doppelboden (60 cm) Raster im 2D-Plan
+      if (showArchGrids && zoom >= 24) {
+        if (r.raisedFloor) {
+          ctx2d.strokeStyle = isPaper ? 'rgba(14, 116, 144, 0.16)' : 'rgba(56, 189, 248, 0.18)';
+          ctx2d.lineWidth = 0.8;
+          ctx2d.setLineDash([3, 3]);
+          var dbS = zoom * 0.60;
+          ctx2d.beginPath();
+          for (var dx = tl.x; dx < tl.x + rw; dx += dbS) { ctx2d.moveTo(dx, tl.y); ctx2d.lineTo(dx, tl.y + rh); }
+          for (var dy = tl.y; dy < tl.y + rh; dy += dbS) { ctx2d.moveTo(tl.x, dy); ctx2d.lineTo(tl.x + rw, dy); }
+          ctx2d.stroke();
+          ctx2d.setLineDash([]);
+        }
+        if (r.falseCeiling) {
+          ctx2d.strokeStyle = isPaper ? 'rgba(99, 102, 241, 0.18)' : 'rgba(165, 180, 252, 0.18)';
+          ctx2d.lineWidth = 0.75;
+          var owaS = zoom * 0.625;
+          ctx2d.beginPath();
+          for (var ox = tl.x + owaS * 0.5; ox < tl.x + rw; ox += owaS) { ctx2d.moveTo(ox, tl.y); ctx2d.lineTo(ox, tl.y + rh); }
+          for (var oy = tl.y + owaS * 0.5; oy < tl.y + rh; oy += owaS) { ctx2d.moveTo(tl.x, oy); ctx2d.lineTo(tl.x + rw, oy); }
+          ctx2d.stroke();
+        }
+      }
       ctx2d.restore();
 
       // Professioneller DIN-Raumstempel mit automatischer Kollisionsvermeidung zu Deckensymbolen
@@ -10751,7 +11245,10 @@
           var fTitle = Math.max(9, Math.min(12, Math.round(zoom * 0.20)));
           var fSub = Math.max(8, Math.min(10.5, Math.round(zoom * 0.17)));
           var nameStr = String(r.name || '').toUpperCase();
-          var ngfStr = 'NGF ' + areaVal.toFixed(1).replace('.', ',') + ' m²';
+          var techTags = [];
+          if (r.falseCeiling) techTags.push('ZD ' + Number(r.ceilingH || 2.35).toFixed(2).replace('.', ',') + 'm');
+          if (r.raisedFloor) techTags.push('DB +' + Math.round((Number(r.raisedFloorH || 0.20)) * 100) + 'cm');
+          var ngfStr = 'NGF ' + areaVal.toFixed(1).replace('.', ',') + ' m²' + (techTags.length ? (' · ' + techTags.join(' · ')) : '');
           ctx2d.font = '700 ' + fTitle + 'px sans-serif';
           var w1 = ctx2d.measureText(nameStr).width;
           ctx2d.font = '500 ' + fSub + 'px sans-serif';
@@ -10831,8 +11328,13 @@
       ctx2d.restore();
     });
 
-    // 7. LEITUNGEN & BMA-RINGE: Gestochen scharfe technische Linien (kein Neon-Glow!)
-    p.cables.forEach(function (cab) {
+    // 6b. v3.3.0 KABELTRASSEN, GITTERRINNEN, KABELLEITERN, BODEN-, BRÜSTUNGS- & KABELKANÄLE (2D DIN-CAD)
+    (p.trays || []).forEach(function (tr, tIdx) {
+      drawTray2D(ctx2d, tr, worldToScreen, zoom, isPaper, tIdx === selectedTrayIdx);
+    });
+
+        // 7. LEITUNGEN & BMA-RINGE: Gestochen scharfe technische Linien (kein Neon-Glow!)
+    p.cables.forEach(function (cab, cabIdx) {
       if (activeGewerk !== 'all' && cab.gw && cab.gw !== activeGewerk) return;
       var pts = cab.pts || [[cab.x1, cab.y1], [cab.x2, cab.y1], [cab.x2, cab.y2]];
       if (pts.length < 2) return;
@@ -10840,7 +11342,8 @@
       var col = mapPrintColor(rawCol, isPaper);
       ctx2d.save();
       ctx2d.strokeStyle = col;
-      ctx2d.lineWidth = isPaper ? (cab.e30 ? 2.1 : (cab.isLoop ? 1.7 : 1.35)) : (cab.e30 ? 2.8 : (cab.isLoop ? 2.4 : 1.9));
+      var isSelCab = (cabIdx === selectedCableIdx);
+      ctx2d.lineWidth = (isSelCab ? 3.8 : (isPaper ? (cab.e30 ? 2.1 : (cab.isLoop ? 1.7 : 1.35)) : (cab.e30 ? 2.8 : (cab.isLoop ? 2.4 : 1.9))));
       ctx2d.lineJoin = 'miter';
       ctx2d.lineCap = 'square';
       if (cab.e30) ctx2d.setLineDash([9, 3, 2, 3]);
@@ -11001,6 +11504,33 @@
         ctx2d.fillStyle = isPaper ? '#0f172a' : '#fef3c7'; ctx2d.font = 'bold 8.5px sans-serif';
         ctx2d.textAlign = 'center'; ctx2d.textBaseline = 'middle';
         ctx2d.fillText(dev.note ? ('ST ' + dev.note) : 'ST', 0, -fd * 0.5 - 8);
+      } else if (dev.type === 'bodentank' || dev.type === 'uzk') {
+        var isBt = (dev.type === 'bodentank');
+        ctx2d.fillStyle = isSel ? 'rgba(2, 132, 199, 0.22)' : (isPaper ? '#e2e8f0' : 'rgba(56, 189, 248, 0.18)');
+        ctx2d.strokeStyle = isSel ? '#0284c7' : (isPaper ? '#0f172a' : '#38bdf8');
+        ctx2d.lineWidth = isSel ? 2.2 : 1.5;
+        ctx2d.fillRect(-fw * 0.5, -fd * 0.5, fw, fd);
+        ctx2d.strokeRect(-fw * 0.5, -fd * 0.5, fw, fd);
+        if (isBt) {
+          ctx2d.strokeRect(-fw * 0.32, -fd * 0.32, fw * 0.64, fd * 0.64);
+          ctx2d.beginPath(); ctx2d.moveTo(-fw * 0.32, 0); ctx2d.lineTo(fw * 0.32, 0); ctx2d.stroke();
+        } else {
+          ctx2d.beginPath(); ctx2d.moveTo(-fw * 0.5, -fd * 0.5); ctx2d.lineTo(fw * 0.5, fd * 0.5); ctx2d.stroke();
+        }
+        ctx2d.rotate(-(dev.rot || 0));
+        ctx2d.fillStyle = isPaper ? '#0f172a' : '#e0f2fe'; ctx2d.font = 'bold 8px sans-serif';
+        ctx2d.textAlign = 'center'; ctx2d.textBaseline = 'middle';
+        ctx2d.fillText(isBt ? (dev.note || 'BT') : 'UZK', 0, -fd * 0.5 - 7);
+      } else if (dev.type === 'energiesaeule') {
+        ctx2d.fillStyle = isSel ? 'rgba(2, 132, 199, 0.25)' : (isPaper ? '#bae6fd' : 'rgba(56, 189, 248, 0.26)');
+        ctx2d.strokeStyle = isSel ? '#0284c7' : (isPaper ? '#0369a1' : '#38bdf8');
+        ctx2d.lineWidth = 1.8;
+        ctx2d.fillRect(-fw * 0.5, -fd * 0.5, fw, fd);
+        ctx2d.strokeRect(-fw * 0.5, -fd * 0.5, fw, fd);
+        ctx2d.rotate(-(dev.rot || 0));
+        ctx2d.fillStyle = isPaper ? '#0369a1' : '#e0f2fe'; ctx2d.font = 'bold 8px sans-serif';
+        ctx2d.textAlign = 'center'; ctx2d.textBaseline = 'middle';
+        ctx2d.fillText('ES', 0, -fd * 0.5 - 7);
       } else {
         // Feine architektonische Möbel-Strichzeichnung (wie in AutoCAD / ArchiCAD)
         ctx2d.fillStyle = isSel ? 'rgba(2, 132, 199, 0.12)' : (isPaper ? 'rgba(241, 245, 249, 0.65)' : 'rgba(214, 163, 110, 0.20)');
@@ -12148,12 +12678,23 @@
     document.querySelectorAll('.qtool-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-qtool') === tool); });
     var showWallFloat = (viewMode === '2d' && (tool === 'wall' || tool === 'wall_chain' || tool === 'room'));
     if (wallFloatBar) wallFloatBar.classList.toggle('show', showWallFloat);
-    if (tool !== 'select') { selectedWallIdx = -1; hideWallQuickBar(); }
+    var trayFB = document.getElementById('trayFloatBar');
+    var cabFB = document.getElementById('cableFloatBar');
+    if (trayFB) trayFB.classList.toggle('show', viewMode === '2d' && tool === 'tray');
+    if (cabFB) cabFB.classList.toggle('show', viewMode === '2d' && tool === 'cable');
+    if (tool !== 'select') {
+      selectedWallIdx = -1; hideWallQuickBar();
+      selectedTrayIdx = -1; selectedCableIdx = -1;
+      var tqb = document.getElementById('trayQuickBar'); if (tqb) tqb.classList.remove('show');
+      var cqb = document.getElementById('cableQuickBar'); if (cqb) cqb.classList.remove('show');
+    }
   }
   function selectCadTool(t, labelTxt) {
     if (!t) return;
     if (tool === 'wall_chain' && t !== 'wall_chain') finishWallChain(false);
-    tool = t; wallChain = null;
+    if (tool === 'tray' && t !== 'tray' && typeof finishTrayChain === 'function') finishTrayChain(false);
+    if (tool === 'cable' && t !== 'cable' && typeof finishCableChain === 'function') finishCableChain(false);
+    tool = t; wallChain = null; trayChain = null; cableChain = null;
     if (t !== 'measure') lastMeasure = null;
     setBgBannerMode(t === 'wall_chain' ? 'wall_chain' : null);
     syncToolButtons();
@@ -12469,7 +13010,8 @@
       });
     }
 
-    p.cables = [];
+    var manualKept = (p.cables || []).filter(function (c) { return !!c.manual; });
+    p.cables = manualKept.slice();
 
     // =========================================================
     // A. BRANDMELDETECHNIK (BMA) – GETRENNTE RINGE & LOOP/STICH
@@ -12672,7 +13214,7 @@
         obj.tabCity = obj.tabCity || 'augsburg';
         obj.buildingType = obj.buildingType || 'wohnen';
         obj.escapeRoutes = obj.escapeRoutes || [];
-        obj.notes = obj.notes || [];
+        obj.notes = obj.notes || []; obj.trays = obj.trays || [];
         obj.bmaTopology = obj.bmaTopology || 'loop_sep';
         obj.rooms = obj.rooms || []; obj.doors = obj.doors || []; obj.windows = obj.windows || [];
         obj.devices = obj.devices || []; obj.cables = obj.cables || [];
@@ -13112,6 +13654,14 @@
     roomModalArea.textContent = (roomObj.area !== undefined ? roomObj.area : (roomObj.w * roomObj.h)).toFixed(1) + ' m²';
     roomNameInput.value = isExisting ? roomObj.name : '';
     setModalFloor(roomObj.floor || 'wood');
+    var chkFc = document.getElementById('chkRoomFalseCeiling');
+    var inpCh = document.getElementById('inpRoomCeilingH');
+    var chkRf = document.getElementById('chkRoomRaisedFloor');
+    var inpRh = document.getElementById('inpRoomRaisedH');
+    if (chkFc) chkFc.checked = !!roomObj.falseCeiling;
+    if (inpCh) inpCh.value = Number(roomObj.ceilingH || 2.35).toFixed(2);
+    if (chkRf) chkRf.checked = !!roomObj.raisedFloor;
+    if (inpRh) inpRh.value = Number(roomObj.raisedFloorH || 0.20).toFixed(2);
     roomModal.classList.add('show');
     setTimeout(function () { roomNameInput.focus(); }, 60);
   }
@@ -13130,6 +13680,14 @@
     var nm = roomNameInput.value.trim() || pendingRoom.obj.name || ('Raum ' + (p.rooms.length + 1));
     pendingRoom.obj.name = nm;
     pendingRoom.obj.floor = pendingRoomFloor;
+    var chkFcS = document.getElementById('chkRoomFalseCeiling');
+    var inpChS = document.getElementById('inpRoomCeilingH');
+    var chkRfS = document.getElementById('chkRoomRaisedFloor');
+    var inpRhS = document.getElementById('inpRoomRaisedH');
+    if (chkFcS) pendingRoom.obj.falseCeiling = !!chkFcS.checked;
+    if (inpChS) pendingRoom.obj.ceilingH = Math.max(1.90, Math.min(2.60, parseFloat(inpChS.value) || 2.35));
+    if (chkRfS) pendingRoom.obj.raisedFloor = !!chkRfS.checked;
+    if (inpRhS) pendingRoom.obj.raisedFloorH = Math.max(0.08, Math.min(0.60, parseFloat(inpRhS.value) || 0.20));
     if (!pendingRoom.isExisting) {
       p.rooms.push(pendingRoom.obj);
     }
@@ -19906,7 +20464,9 @@
     { name: 'EMA_VDS2311',       aci: 6,   ltype: 'CONTINUOUS', css: '#c084fc', desc: 'EMA (VdS 2311)' },
     { name: 'NETZWERK_IT',       aci: 3,   ltype: 'CONTINUOUS', css: '#4ade80', desc: 'Netzwerk & IT' },
     { name: 'SAT_TV',            aci: 2,   ltype: 'CONTINUOUS', css: '#fbbf24', desc: 'SAT / TV / Antenne' },
-    { name: 'NOTIZEN',           aci: 30,  ltype: 'CONTINUOUS', css: '#f59e0b', desc: 'Plan-Notizen & Pfeile' }
+    { name: 'KABELWEGE_TRASSEN', aci: 30,  ltype: 'CONTINUOUS', css: '#f97316', desc: 'Kabeltrassen, Boden- & Kabelkanäle' },
+    { name: 'ARCH_DECKEN_BOEDEN',aci: 9,   ltype: 'DASHED',     css: '#818cf8', desc: 'Zwischendecken (OWA) & Doppelböden' },
+    { name: 'NOTIZEN',           aci: 40,  ltype: 'CONTINUOUS', css: '#f59e0b', desc: 'Plan-Notizen & Pfeile' }
   ];
 
   var dxfModal = document.getElementById('dxfModal');
@@ -20349,7 +20909,34 @@
         });
       }
 
-      // 7. Leitungen & BMA/EMA-Ringe
+      // 6b. Kabeltrassen, Boden-, Brüstungs- & Kabelkanäle + Zwischendecken/Doppelböden
+      (fl.trays || []).forEach(function (tr) {
+        var sp = getTrayTypeSpec(tr.type);
+        var pts = tr.pts || [[tr.x1, tr.y1], [tr.x2, tr.y2]];
+        if (pts.length < 2) return;
+        var hw = Math.max(0.03, (Number(tr.widthMm) || sp.defWidth) / 1000) * 0.5;
+        for (var ti = 0; ti < pts.length - 1; ti++) {
+          var ax = pts[ti][0], ay = pts[ti][1], bx = pts[ti + 1][0], by = pts[ti + 1][1];
+          var sl = Math.hypot(bx - ax, by - ay);
+          if (sl < 0.05) continue;
+          var nx = -(by - ay) / sl * hw, ny = (bx - ax) / sl * hw;
+          addLine('KABELWEGE_TRASSEN', tx(ax + nx), ty(ay + ny), tx(bx + nx), ty(by + ny), tr.type === 'bodenkanal' ? 'DASHED' : 'CONTINUOUS');
+          addLine('KABELWEGE_TRASSEN', tx(ax - nx), ty(ay - ny), tx(bx - nx), ty(by - ny), tr.type === 'bodenkanal' ? 'DASHED' : 'CONTINUOUS');
+          if (ti === 0) {
+            addText('KABELWEGE_TRASSEN', tx((ax + bx) * 0.5), ty((ay + by) * 0.5), 0.11 * scale, sp.code + ' ' + (tr.widthMm || sp.defWidth) + ' h=' + Number(tr.heightM !== undefined ? tr.heightM : sp.defH).toFixed(2) + 'm', 0, true);
+          }
+        }
+      });
+      (fl.rooms || []).forEach(function (rm) {
+        if (rm.falseCeiling || rm.raisedFloor) {
+          var tags = [];
+          if (rm.falseCeiling) tags.push('OWA ZD UK=' + Number(rm.ceilingH || 2.35).toFixed(2) + 'm');
+          if (rm.raisedFloor) tags.push('Doppelboden +' + Math.round((Number(rm.raisedFloorH || 0.20)) * 100) + 'cm');
+          addText('ARCH_DECKEN_BOEDEN', tx(rm.x + rm.w * 0.5), ty(rm.y + rm.h * 0.5 + 0.35), 0.10 * scale, tags.join(' / '), 0, true);
+        }
+      });
+
+            // 7. Leitungen & BMA/EMA-Ringe
       if (opts.incCables) {
         (fl.cables || []).forEach(function (cab) {
           var pts = cab.pts || [[cab.x1, cab.y1], [cab.x2, cab.y1], [cab.x2, cab.y2]];
@@ -20587,7 +21174,24 @@
           } else {
             selectedWallIdx = -1;
             hideWallQuickBar();
-            dragState = { kind: 'pan', startX: pos.x, startY: pos.y, origPanX: pan.x, origPanY: pan.y };
+            var hitTr = findTrayAt(wp.x, wp.y);
+            var hitCb = hitTr >= 0 ? -1 : findCableAt(wp.x, wp.y);
+            if (hitTr >= 0) {
+              selectedTrayIdx = hitTr; selectedCableIdx = -1;
+              showTrayQuickBar(hitTr);
+              var cqb0 = document.getElementById('cableQuickBar'); if (cqb0) cqb0.classList.remove('show');
+              dragState = { kind: 'pan', startX: pos.x, startY: pos.y, origPanX: pan.x, origPanY: pan.y };
+            } else if (hitCb >= 0) {
+              selectedCableIdx = hitCb; selectedTrayIdx = -1;
+              showCableQuickBar(hitCb);
+              var tqb0 = document.getElementById('trayQuickBar'); if (tqb0) tqb0.classList.remove('show');
+              dragState = { kind: 'pan', startX: pos.x, startY: pos.y, origPanX: pan.x, origPanY: pan.y };
+            } else {
+              selectedTrayIdx = -1; selectedCableIdx = -1;
+              var tqb1 = document.getElementById('trayQuickBar'); if (tqb1) tqb1.classList.remove('show');
+              var cqb1 = document.getElementById('cableQuickBar'); if (cqb1) cqb1.classList.remove('show');
+              dragState = { kind: 'pan', startX: pos.x, startY: pos.y, origPanX: pan.x, origPanY: pan.y };
+            }
           }
         }
       } else if (tool === 'room') {
@@ -20641,8 +21245,10 @@
         var wiW = findNearestWallInfo(wp.x, wp.y, 0.7);
         p.windows.push({ x: wiW ? wiW.px : Math.round(wp.x * 2) / 2, y: wiW ? wiW.py : Math.round(wp.y * 2) / 2, rot: wiW ? (wiW.angle - Math.PI / 2) : 0 });
         saveState(); sceneDirty = true; updateHeaderAndStats();
+      } else if (tool === 'tray') {
+        handleTrayPointerClick(wp);
       } else if (tool === 'cable') {
-        dragState = { kind: 'cable', x1: wp.x, y1: wp.y, x2: wp.x, y2: wp.y };
+        handleCablePointerClick(wp);
       } else if (tool === 'escape') {
         var esx = Math.round(wp.x * 4) / 4, esy = Math.round(wp.y * 4) / 4;
         dragState = { kind: 'escape', x1: esx, y1: esy, x2: esx, y2: esy };
@@ -20732,6 +21338,10 @@
         });
         var hitEraseNote = findNoteAt(wp.x, wp.y);
         if (hitEraseNote >= 0) { p.notes.splice(hitEraseNote, 1); selectedNoteIdx = -1; hudStatus.textContent = 'Notiz gelöscht'; }
+        var hitEraseTray = findTrayAt(wp.x, wp.y);
+        if (hitEraseTray >= 0) { p.trays.splice(hitEraseTray, 1); selectedTrayIdx = -1; hudStatus.textContent = 'Kabeltrasse / Kanal gelöscht'; }
+        var hitEraseCab = hitEraseTray >= 0 ? -1 : findCableAt(wp.x, wp.y);
+        if (hitEraseCab >= 0) { p.cables.splice(hitEraseCab, 1); selectedCableIdx = -1; hudStatus.textContent = 'Leitung gelöscht'; }
         if (p.walls.length !== beforeW) hudStatus.textContent = 'Wand gelöscht';
         syncProjToActiveFloor(p);
         saveState(); sceneDirty = true; updateHeaderAndStats();
@@ -21762,6 +22372,564 @@
     if (qcModal) qcModal.addEventListener('click', function (e) { if (e.target === qcModal) qcModal.classList.remove('show'); });
     if (bQcAddr) bQcAddr.onclick = function () { clickEl('btnAutoAddress'); openPlanCheckModal(); };
     if (bQcCab) bQcCab.onclick = function () { clickEl('btnAutoCab'); openPlanCheckModal(); };
+  })();
+
+
+  // =========================================================================
+  // v3.3.0 PRO CAD MODULE: KABELTRASSEN, KANÄLE, ZWISCHENDECKEN, DOPPELBÖDEN & PROFI-KABELZEICHNER
+  // =========================================================================
+  function distPtToSeg(px, py, x1, y1, x2, y2) {
+    var dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+    if (l2 < 1e-6) return Math.hypot(px - x1, py - y1);
+    var t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function findTrayAt(wx, wy) {
+    var p = getProj();
+    var arr = p.trays || [];
+    var bestIdx = -1, bestD = Math.max(0.24, 16 / zoom);
+    for (var i = arr.length - 1; i >= 0; i--) {
+      var pts = arr[i].pts || [[arr[i].x1, arr[i].y1], [arr[i].x2, arr[i].y2]];
+      var hw = ((Number(arr[i].widthMm) || 200) / 1000) * 0.5;
+      for (var k = 0; k < pts.length - 1; k++) {
+        var d = distPtToSeg(wx, wy, pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1]);
+        if (d < Math.max(bestD, hw + 0.08)) { bestD = d; bestIdx = i; }
+      }
+    }
+    return bestIdx;
+  }
+
+  function findCableAt(wx, wy) {
+    var p = getProj();
+    var arr = p.cables || [];
+    var bestIdx = -1, bestD = Math.max(0.20, 13 / zoom);
+    for (var i = arr.length - 1; i >= 0; i--) {
+      var cab = arr[i];
+      if (activeGewerk !== 'all' && cab.gw && cab.gw !== activeGewerk) continue;
+      var pts = cab.pts || [[cab.x1, cab.y1], [cab.x2, cab.y1], [cab.x2, cab.y2]];
+      for (var k = 0; k < pts.length - 1; k++) {
+        var d = distPtToSeg(wx, wy, pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1]);
+        if (d < bestD) { bestD = d; bestIdx = i; }
+      }
+    }
+    return bestIdx;
+  }
+
+  function findNearestTrayPoint(wx, wy, maxDist) {
+    var p = getProj();
+    var arr = p.trays || [];
+    var best = null, bestD = maxDist || 0.36;
+    for (var i = 0; i < arr.length; i++) {
+      var tr = arr[i];
+      var pts = tr.pts || [[tr.x1, tr.y1], [tr.x2, tr.y2]];
+      for (var k = 0; k < pts.length - 1; k++) {
+        var ax = pts[k][0], ay = pts[k][1], bx = pts[k + 1][0], by = pts[k + 1][1];
+        var dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+        if (l2 < 1e-5) continue;
+        var t = Math.max(0, Math.min(1, ((wx - ax) * dx + (wy - ay) * dy) / l2));
+        var px = ax + t * dx, py = ay + t * dy;
+        var d = Math.hypot(wx - px, wy - py);
+        if (d < bestD) {
+          bestD = d;
+          best = { x: Math.round(px * 20) / 20, y: Math.round(py * 20) / 20, tray: tr, h: tr.heightM !== undefined ? Number(tr.heightM) : getTrayTypeSpec(tr.type).defH };
+        }
+      }
+    }
+    return best;
+  }
+
+  function snapProCablePoint(wx, wy, anchor, mode) {
+    var p = getProj();
+    var devR = Math.max(0.32, 22 / zoom);
+    // 1. Priorität: Bauteil-Fang (erzeugt automatisch 3D-Steigleitung!)
+    var bestDev = null, bestDevD = devR;
+    for (var i = 0; i < p.devices.length; i++) {
+      var dv = p.devices[i];
+      if (!isDeviceVisible(dv)) continue;
+      var d = Math.hypot(wx - dv.x, wy - dv.y);
+      if (d < bestDevD) { bestDevD = d; bestDev = dv; }
+    }
+    if (bestDev) {
+      return {
+        x: bestDev.x, y: bestDev.y, snapped: 'device',
+        devName: getSym(bestDev.type).name, devH: getDevHeight(bestDev)
+      };
+    }
+    // 2. Priorität: Kabeltrasse / Bodenkanal / Kabelkanal-Mittelachse
+    var trHit = findNearestTrayPoint(wx, wy, Math.max(0.28, 18 / zoom));
+    if (trHit) {
+      return { x: trHit.x, y: trHit.y, snapped: 'tray', trayH: trHit.h, trayName: getTrayTypeSpec(trHit.tray.type).code };
+    }
+    // 3. Polar / Ortho / Raster-Fang
+    var gx = Math.round(wx * 20) / 20, gy = Math.round(wy * 20) / 20;
+    if (anchor && mode === 'polar') {
+      var dx = wx - anchor[0], dy = wy - anchor[1], len = Math.hypot(dx, dy);
+      if (len > 0.08) {
+        var ang = Math.atan2(dy, dx);
+        var qAng = Math.round(ang / (Math.PI / 4)) * (Math.PI / 4); // 45°-Schritte
+        gx = Math.round((anchor[0] + Math.cos(qAng) * len) * 20) / 20;
+        gy = Math.round((anchor[1] + Math.sin(qAng) * len) * 20) / 20;
+      }
+    }
+    return { x: gx, y: gy, snapped: null };
+  }
+
+  function computeCableNextSegments(prevPt, nextPt, mode, flipElbow) {
+    if (mode === 'ortho') {
+      var dx = Math.abs(nextPt.x - prevPt[0]);
+      var dy = Math.abs(nextPt.y - prevPt[1]);
+      if (dx > 0.04 && dy > 0.04) {
+        var corner = flipElbow ? [prevPt[0], nextPt.y] : [nextPt.x, prevPt[1]];
+        return [corner, [nextPt.x, nextPt.y]];
+      }
+    }
+    return [[nextPt.x, nextPt.y]];
+  }
+
+  function handleTrayPointerClick(wp) {
+    var sp = getTrayTypeSpec(activeTrayType);
+    if (!trayChain) {
+      var p0 = snapWallPoint(wp.x, wp.y, null);
+      trayChain = { pts: [[p0.x, p0.y]], hover: p0 };
+      hudStatus.textContent = '🛤️ ' + sp.name + ' gestartet – klicke nächste Punkte (Doppelklick / Enter = Fertig)';
+    } else {
+      var prev = trayChain.pts[trayChain.pts.length - 1];
+      var pN = snapWallPoint(wp.x, wp.y, { x: prev[0], y: prev[1] });
+      if (Math.hypot(pN.x - prev[0], pN.y - prev[1]) < 0.14) {
+        finishTrayChain(false);
+        return;
+      }
+      trayChain.pts.push([pN.x, pN.y]);
+      hudStatus.textContent = '🛤️ ' + sp.code + ' ' + activeTrayWidthMm + ' mm (' + polyLengthM(trayChain.pts).toFixed(2).replace('.', ',') + ' m) • Weiter klicken oder Enter = Fertig';
+    }
+  }
+
+  function finishTrayChain(cancelOnly) {
+    if (!trayChain) return;
+    if (!cancelOnly && trayChain.pts.length >= 2) {
+      var p = getProj();
+      var sp = getTrayTypeSpec(activeTrayType);
+      pushUndo();
+      p.trays = p.trays || [];
+      p.trays.push({
+        id: 'tr_' + Date.now(),
+        type: activeTrayType,
+        pts: trayChain.pts.slice(),
+        widthMm: activeTrayWidthMm,
+        heightM: activeTrayHeightM
+      });
+      syncProjToActiveFloor(p);
+      saveState(); sceneDirty = true; updateHeaderAndStats();
+      hudStatus.textContent = '✓ ' + sp.name + ' (' + activeTrayWidthMm + ' mm, ' + polyLengthM(trayChain.pts).toFixed(2).replace('.', ',') + ' m) erstellt';
+    }
+    trayChain = null;
+  }
+
+  function handleCablePointerClick(wp) {
+    var preset = getCablePreset(activeCablePreset);
+    if (!cableChain) {
+      var c0 = snapProCablePoint(wp.x, wp.y, null, activeCableRouteMode);
+      var initDrops = [];
+      if (c0.snapped === 'device') {
+        initDrops.push({ x: c0.x, y: c0.y, zFrom: activeCableElev, zTo: c0.devH });
+      }
+      if (c0.snapped === 'tray' && c0.trayH !== undefined) {
+        activeCableElev = c0.trayH;
+      }
+      cableChain = { pts: [[c0.x, c0.y]], drops: initDrops, hover: c0, flipElbow: false };
+      hudStatus.textContent = '〰️ ' + preset.name + ' gestartet' + (c0.devName ? (' an ' + c0.devName) : '') + ' – nächste Punkte klicken (Tab = Knick, Enter/Doppelklick = Fertig)';
+    } else {
+      var prev = cableChain.pts[cableChain.pts.length - 1];
+      var cN = snapProCablePoint(wp.x, wp.y, prev, activeCableRouteMode);
+      if (Math.hypot(cN.x - prev[0], cN.y - prev[1]) < 0.12) {
+        finishCableChain(false);
+        return;
+      }
+      var segs = computeCableNextSegments(prev, cN, activeCableRouteMode, cableChain.flipElbow);
+      segs.forEach(function (pt) { cableChain.pts.push(pt); });
+      if (cN.snapped === 'device') {
+        cableChain.drops.push({ x: cN.x, y: cN.y, zFrom: activeCableElev, zTo: cN.devH });
+      }
+      if (cN.snapped === 'tray' && cN.trayH !== undefined) {
+        activeCableElev = cN.trayH;
+      }
+      var totL = polyLengthM(cableChain.pts);
+      hudStatus.textContent = '〰️ ' + preset.name + ' (' + totL.toFixed(2).replace('.', ',') + ' m)' + (cN.devName ? (' → ' + cN.devName) : '') + ' • Weiter oder Enter = Fertig';
+    }
+  }
+
+  function finishCableChain(cancelOnly) {
+    if (!cableChain) return;
+    if (!cancelOnly && cableChain.pts.length >= 2) {
+      var p = getProj();
+      var preset = getCablePreset(activeCablePreset);
+      var tagEl = document.getElementById('cabTagInp');
+      var tagTxt = (tagEl && tagEl.value.trim()) ? tagEl.value.trim() : preset.defTag;
+      var lenM = polyLengthM(cableChain.pts);
+      var dropSum = (cableChain.drops || []).reduce(function (acc, dr) { return acc + Math.abs((dr.zFrom || activeCableElev) - (dr.zTo || 0.3)); }, 0);
+      var totalLen = lenM + dropSum;
+      pushUndo();
+      p.cables.push({
+        x1: cableChain.pts[0][0], y1: cableChain.pts[0][1],
+        x2: cableChain.pts[cableChain.pts.length - 1][0], y2: cableChain.pts[cableChain.pts.length - 1][1],
+        pts: cableChain.pts.slice(),
+        drops: (cableChain.drops || []).slice(),
+        gw: preset.gw,
+        color: preset.color,
+        zRun: activeCableElev,
+        e30: !!preset.e30,
+        isLoop: !!preset.isLoop,
+        tag: tagTxt,
+        presetId: preset.id,
+        manual: true,
+        label: '[' + tagTxt + '] ' + preset.name.split(' (')[0] + ' • ' + totalLen.toFixed(1) + ' m (Manuell)'
+      });
+      syncProjToActiveFloor(p);
+      saveState(); sceneDirty = true; updateHeaderAndStats();
+      hudStatus.textContent = '✓ Leitung [' + tagTxt + '] ' + preset.name.split(' (')[0] + ' (' + totalLen.toFixed(1).replace('.', ',') + ' m) verlegt';
+    }
+    cableChain = null;
+  }
+
+  function showTrayQuickBar(idx) {
+    var p = getProj();
+    var tr = (p.trays || [])[idx];
+    var bar = document.getElementById('trayQuickBar');
+    if (!tr || !bar) return;
+    var sp = getTrayTypeSpec(tr.type);
+    document.getElementById('trayQuickTitle').textContent = '🛤️ ' + sp.code + ' (' + polyLengthM(tr.pts || []).toFixed(1).replace('.', ',') + ' m)';
+    document.getElementById('trayQuickTypeSel').value = tr.type;
+    document.getElementById('trayQuickWidthSel').value = String(tr.widthMm || sp.defWidth);
+    document.getElementById('trayQuickHeightInp').value = Number(tr.heightM !== undefined ? tr.heightM : sp.defH).toFixed(2);
+    bar.classList.add('show');
+  }
+
+  function showCableQuickBar(idx) {
+    var p = getProj();
+    var cab = (p.cables || [])[idx];
+    var bar = document.getElementById('cableQuickBar');
+    if (!cab || !bar) return;
+    var pts = cab.pts || [[cab.x1, cab.y1], [cab.x2, cab.y2]];
+    document.getElementById('cableQuickTitle').textContent = '〰️ ' + (cab.tag || 'Leitung') + ' (' + polyLengthM(pts).toFixed(1).replace('.', ',') + ' m)';
+    document.getElementById('cabQuickPresetSel').value = cab.presetId || 'nym3x15';
+    document.getElementById('cabQuickTagInp').value = cab.tag || '';
+    document.getElementById('cabQuickElevSel').value = String(cab.zRun !== undefined ? cab.zRun : 2.52);
+    bar.classList.add('show');
+  }
+
+  (function initV33ProCad() {
+    // Dropdowns für Trassen & Kabeltypen befüllen
+    var trayTypeSel = document.getElementById('trayTypeSel');
+    var trayQTypeSel = document.getElementById('trayQuickTypeSel');
+    TRAY_TYPE_ORDER.forEach(function (id) {
+      var sp = TRAY_TYPES[id];
+      [trayTypeSel, trayQTypeSel].forEach(function (sel) {
+        if (!sel) return;
+        var opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = sp.code + ' – ' + sp.name;
+        sel.appendChild(opt);
+      });
+    });
+
+    var cabPresetSel = document.getElementById('cabPresetSel');
+    var cabQPresetSel = document.getElementById('cabQuickPresetSel');
+    CABLE_PRESET_ORDER.forEach(function (id) {
+      var cp = CABLE_PRESETS[id];
+      [cabPresetSel, cabQPresetSel].forEach(function (sel) {
+        if (!sel) return;
+        var opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = cp.name;
+        sel.appendChild(opt);
+      });
+    });
+
+    if (trayTypeSel) trayTypeSel.onchange = function () {
+      activeTrayType = trayTypeSel.value;
+      var sp = getTrayTypeSpec(activeTrayType);
+      activeTrayWidthMm = sp.defWidth;
+      activeTrayHeightM = sp.defH;
+      var ws = document.getElementById('trayWidthSel'); if (ws) ws.value = String(sp.defWidth);
+      var hi = document.getElementById('trayHeightInp'); if (hi) hi.value = sp.defH.toFixed(2);
+      hudStatus.textContent = 'Trassen-System: ' + sp.name + ' (' + sp.defWidth + ' mm, h=' + sp.defH.toFixed(2).replace('.', ',') + ' m)';
+    };
+    var trayWSel = document.getElementById('trayWidthSel');
+    if (trayWSel) trayWSel.onchange = function () { activeTrayWidthMm = parseInt(trayWSel.value, 10) || 200; };
+    var trayHInp = document.getElementById('trayHeightInp');
+    if (trayHInp) trayHInp.onchange = function () { activeTrayHeightM = Math.max(0, Math.min(4.0, parseFloat(trayHInp.value) || 2.40)); };
+
+    var bTrUndo = document.getElementById('btnTrayUndoPt');
+    var bTrFin = document.getElementById('btnTrayFinish');
+    if (bTrUndo) bTrUndo.onclick = function () { if (trayChain && trayChain.pts.length > 1) trayChain.pts.pop(); else trayChain = null; };
+    if (bTrFin) bTrFin.onclick = function () { finishTrayChain(false); };
+
+    if (cabPresetSel) cabPresetSel.onchange = function () {
+      activeCablePreset = cabPresetSel.value;
+      var cp = getCablePreset(activeCablePreset);
+      var tagInp = document.getElementById('cabTagInp');
+      if (tagInp) tagInp.value = cp.defTag;
+      hudStatus.textContent = 'Leitungstyp: ' + cp.name;
+    };
+    var cabRMode = document.getElementById('cabRouteModeSel');
+    if (cabRMode) cabRMode.onchange = function () { activeCableRouteMode = cabRMode.value; };
+    var cabElev = document.getElementById('cabElevSel');
+    if (cabElev) cabElev.onchange = function () { activeCableElev = parseFloat(cabElev.value) || 2.52; };
+    var bCabFlip = document.getElementById('btnCabFlipElbow');
+    if (bCabFlip) bCabFlip.onclick = function () { if (cableChain) cableChain.flipElbow = !cableChain.flipElbow; };
+    var bCabUndo = document.getElementById('btnCabUndoPt');
+    if (bCabUndo) bCabUndo.onclick = function () { if (cableChain && cableChain.pts.length > 1) cableChain.pts.pop(); else cableChain = null; };
+    var bCabFin = document.getElementById('btnCabFinish');
+    if (bCabFin) bCabFin.onclick = function () { finishCableChain(false); };
+
+    // Quick-Bar Actions für markierte Trassen
+    if (trayQTypeSel) trayQTypeSel.onchange = function () {
+      var p = getProj(); var tr = (p.trays || [])[selectedTrayIdx]; if (!tr) return;
+      pushUndo(); tr.type = trayQTypeSel.value;
+      var sp = getTrayTypeSpec(tr.type);
+      tr.widthMm = sp.defWidth; tr.heightM = sp.defH;
+      saveState(); sceneDirty = true; updateHeaderAndStats(); showTrayQuickBar(selectedTrayIdx);
+    };
+    var tqW = document.getElementById('trayQuickWidthSel');
+    if (tqW) tqW.onchange = function () {
+      var p = getProj(); var tr = (p.trays || [])[selectedTrayIdx]; if (!tr) return;
+      pushUndo(); tr.widthMm = parseInt(tqW.value, 10) || 200;
+      saveState(); sceneDirty = true; updateHeaderAndStats(); showTrayQuickBar(selectedTrayIdx);
+    };
+    var tqH = document.getElementById('trayQuickHeightInp');
+    if (tqH) tqH.onchange = function () {
+      var p = getProj(); var tr = (p.trays || [])[selectedTrayIdx]; if (!tr) return;
+      pushUndo(); tr.heightM = Math.max(0, Math.min(4.0, parseFloat(tqH.value) || 2.40));
+      saveState(); sceneDirty = true; updateHeaderAndStats();
+    };
+    var bTqDel = document.getElementById('btnTrayQuickDel');
+    if (bTqDel) bTqDel.onclick = function () {
+      var p = getProj(); if (selectedTrayIdx < 0 || !p.trays[selectedTrayIdx]) return;
+      pushUndo(); p.trays.splice(selectedTrayIdx, 1); selectedTrayIdx = -1;
+      document.getElementById('trayQuickBar').classList.remove('show');
+      syncProjToActiveFloor(p); saveState(); sceneDirty = true; updateHeaderAndStats();
+      hudStatus.textContent = 'Trasse / Kanal gelöscht';
+    };
+
+    // Quick-Bar Actions für markierte Leitungen
+    if (cabQPresetSel) cabQPresetSel.onchange = function () {
+      var p = getProj(); var cab = (p.cables || [])[selectedCableIdx]; if (!cab) return;
+      var cp = getCablePreset(cabQPresetSel.value);
+      pushUndo();
+      cab.presetId = cp.id; cab.gw = cp.gw; cab.color = cp.color; cab.e30 = cp.e30; cab.isLoop = cp.isLoop;
+      var lenM = polyLengthM(cab.pts || [[cab.x1, cab.y1], [cab.x2, cab.y2]]);
+      cab.label = '[' + (cab.tag || cp.defTag) + '] ' + cp.name.split(' (')[0] + ' • ' + lenM.toFixed(1) + ' m' + (cab.manual ? ' (Manuell)' : '');
+      saveState(); sceneDirty = true; updateHeaderAndStats(); showCableQuickBar(selectedCableIdx);
+    };
+    var cqTag = document.getElementById('cabQuickTagInp');
+    if (cqTag) cqTag.onchange = function () {
+      var p = getProj(); var cab = (p.cables || [])[selectedCableIdx]; if (!cab) return;
+      pushUndo(); cab.tag = cqTag.value.trim();
+      saveState(); updateHeaderAndStats(); showCableQuickBar(selectedCableIdx);
+    };
+    var cqEl = document.getElementById('cabQuickElevSel');
+    if (cqEl) cqEl.onchange = function () {
+      var p = getProj(); var cab = (p.cables || [])[selectedCableIdx]; if (!cab) return;
+      pushUndo(); cab.zRun = parseFloat(cqEl.value) || 2.52;
+      saveState(); sceneDirty = true;
+    };
+    var bCqDel = document.getElementById('btnCabQuickDel');
+    if (bCqDel) bCqDel.onclick = function () {
+      var p = getProj(); if (selectedCableIdx < 0 || !p.cables[selectedCableIdx]) return;
+      pushUndo(); p.cables.splice(selectedCableIdx, 1); selectedCableIdx = -1;
+      document.getElementById('cableQuickBar').classList.remove('show');
+      syncProjToActiveFloor(p); saveState(); sceneDirty = true; updateHeaderAndStats();
+      hudStatus.textContent = 'Leitung gelöscht';
+    };
+
+    // Ansicht-Toggle: Decken-/Bodenraster (OWA & Doppelboden)
+    var bGridT = document.getElementById('btnToggleArchGrids');
+    if (bGridT) bGridT.onclick = function () {
+      showArchGrids = !showArchGrids;
+      bGridT.classList.toggle('active', showArchGrids);
+      sceneDirty = true;
+      hudStatus.textContent = showArchGrids ? 'Zwischendecken- & Doppelboden-Raster sichtbar' : 'Zwischendecken- & Doppelboden-Raster ausgeblendet';
+    };
+
+    // Doppelklick auf 2D-Canvas: Trassen-/Kabelzug beenden ODER Raum (Zwischendecke/Doppelboden) bearbeiten
+    canvas2d.addEventListener('dblclick', function (e) {
+      if (viewMode !== '2d') return;
+      if (tool === 'tray' && trayChain) { finishTrayChain(false); return; }
+      if (tool === 'cable' && cableChain) { finishCableChain(false); return; }
+      if (tool === 'select') {
+        var sp = getPointerPos(canvas2d, e);
+        var wp = screenToWorld(sp.x, sp.y);
+        if (findDeviceAt(wp.x, wp.y) >= 0) return;
+        var p = getProj();
+        var rm = (p.rooms || []).find(function (r) { return pointInRoom(wp.x, wp.y, r); });
+        if (rm) openRoomNamingModal(rm, true);
+      }
+    });
+
+    // Rechtsklick-Kontextmenü: Raum / Zwischendecke bearbeiten
+    var lastRightWorld = null;
+    canvas2d.addEventListener('contextmenu', function (e) {
+      var sp = getPointerPos(canvas2d, e);
+      lastRightWorld = screenToWorld(sp.x, sp.y);
+      if (tool === 'tray' && trayChain) { finishTrayChain(false); }
+      if (tool === 'cable' && cableChain) { finishCableChain(false); }
+    });
+    var bCtxRoom = document.getElementById('ctxEditRoom');
+    if (bCtxRoom) bCtxRoom.onclick = function () {
+      var cm = document.getElementById('cadCtxMenu'); if (cm) cm.classList.remove('show');
+      var p = getProj();
+      var rm = lastRightWorld ? (p.rooms || []).find(function (r) { return pointInRoom(lastRightWorld.x, lastRightWorld.y, r); }) : null;
+      if (!rm && p.rooms.length) rm = p.rooms[0];
+      if (rm) openRoomNamingModal(rm, true);
+      else hudStatus.textContent = 'Kein Raum vorhanden – erstelle zuerst einen Raum.';
+    };
+
+    // Hover-Update für Live-Vorschau von Trassen- & Kabelzügen
+    canvas2d.addEventListener('pointermove', function (e) {
+      if (viewMode !== '2d') return;
+      var sp = getPointerPos(canvas2d, e);
+      var wp = screenToWorld(sp.x, sp.y);
+      if (tool === 'tray' && trayChain && trayChain.pts.length) {
+        var prevT = trayChain.pts[trayChain.pts.length - 1];
+        trayChain.hover = snapWallPoint(wp.x, wp.y, { x: prevT[0], y: prevT[1] });
+      } else if (tool === 'cable' && cableChain && cableChain.pts.length) {
+        var prevC = cableChain.pts[cableChain.pts.length - 1];
+        cableChain.hover = snapProCablePoint(wp.x, wp.y, prevC, activeCableRouteMode);
+      }
+    });
+
+    // Tastenkürzel für Kabelzug, Trassen, Knick-Spiegelung, Punkt zurück & Raum-Dialog
+    window.addEventListener('keydown', function (e) {
+      var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (document.querySelector('.modal-overlay.show')) return;
+
+      if (tool === 'tray' && trayChain) {
+        if (e.key === 'Enter') { e.preventDefault(); finishTrayChain(false); return; }
+        if (e.key === 'Escape') { e.preventDefault(); finishTrayChain(true); return; }
+        if (e.key === 'Backspace') { e.preventDefault(); if (trayChain.pts.length > 1) trayChain.pts.pop(); else trayChain = null; return; }
+      }
+      if (tool === 'cable' && cableChain) {
+        if (e.key === 'Enter') { e.preventDefault(); finishCableChain(false); return; }
+        if (e.key === 'Escape') { e.preventDefault(); finishCableChain(true); return; }
+        if (e.key === 'Backspace') { e.preventDefault(); if (cableChain.pts.length > 1) cableChain.pts.pop(); else cableChain = null; return; }
+        if (e.key === 'Tab' || e.key === ' ') { e.preventDefault(); cableChain.flipElbow = !cableChain.flipElbow; return; }
+      }
+      if (!e.ctrlKey && !e.altKey && !e.metaKey && viewMode === '2d') {
+        var k = e.key.toLowerCase();
+        if (k === 't') { e.preventDefault(); selectCadTool('tray', 'Trasse / Kanal'); }
+        else if (k === 'k') { e.preventDefault(); selectCadTool('cable', 'Leitung (Pro)'); }
+        else if (k === 'e') {
+          var p = getProj();
+          if (p.rooms.length) { e.preventDefault(); openRoomNamingModal(p.rooms[0], true); }
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
+          if (selectedTrayIdx >= 0) { e.preventDefault(); document.getElementById('btnTrayQuickDel').click(); }
+          else if (selectedCableIdx >= 0) { e.preventDefault(); document.getElementById('btnCabQuickDel').click(); }
+        }
+      }
+    });
+
+    // Live-Vorschau für aktive Trassen- & Kabelzüge in render2D einhängen
+    var _prevRender2D = render2D;
+    render2D = function (w, h) {
+      _prevRender2D(w, h);
+      var isPaper = !!cadPaperMode;
+
+      // Aktiver Trassen-/Kanal-Zug Live-Vorschau
+      if (tool === 'tray' && trayChain && trayChain.pts.length) {
+        var previewPts = trayChain.pts.slice();
+        if (trayChain.hover) previewPts.push([trayChain.hover.x, trayChain.hover.y]);
+        drawTray2D(ctx2d, { type: activeTrayType, pts: previewPts, widthMm: activeTrayWidthMm, heightM: activeTrayHeightM }, worldToScreen, zoom, isPaper, true);
+        if (trayChain.hover) {
+          var sh = worldToScreen(trayChain.hover.x, trayChain.hover.y);
+          var tot = polyLengthM(previewPts);
+          ctx2d.save();
+          ctx2d.fillStyle = '#0284c7';
+          ctx2d.beginPath(); ctx2d.arc(sh.x, sh.y, 5, 0, Math.PI * 2); ctx2d.fill();
+          var lbl = getTrayTypeSpec(activeTrayType).code + ' ' + activeTrayWidthMm + ' mm · Σ ' + tot.toFixed(2).replace('.', ',') + ' m';
+          ctx2d.font = 'bold 10.5px sans-serif';
+          var tw = ctx2d.measureText(lbl).width + 12;
+          ctx2d.fillStyle = '#0f172a'; ctx2d.strokeStyle = '#38bdf8'; ctx2d.lineWidth = 1.2;
+          ctx2d.fillRect(sh.x + 12, sh.y - 24, tw, 18); ctx2d.strokeRect(sh.x + 12, sh.y - 24, tw, 18);
+          ctx2d.fillStyle = '#e0f2fe'; ctx2d.textAlign = 'left'; ctx2d.textBaseline = 'middle';
+          ctx2d.fillText(lbl, sh.x + 18, sh.y - 15);
+          ctx2d.restore();
+        }
+      }
+
+      // Aktiver Profi-Kabelzug Live-Vorschau (mit Fang-Ring, L-Knick & Live-Gesamtlänge!)
+      if (tool === 'cable' && cableChain && cableChain.pts.length) {
+        var preset = getCablePreset(activeCablePreset);
+        var cPts = cableChain.pts.slice();
+        if (cableChain.hover) {
+          var prevC = cPts[cPts.length - 1];
+          computeCableNextSegments(prevC, cableChain.hover, activeCableRouteMode, cableChain.flipElbow).forEach(function (pt) { cPts.push(pt); });
+        }
+        ctx2d.save();
+        ctx2d.strokeStyle = preset.color;
+        ctx2d.lineWidth = 2.6;
+        if (preset.e30) ctx2d.setLineDash([9, 3, 2, 3]);
+        else if (!preset.isLoop) ctx2d.setLineDash([6, 4]);
+        ctx2d.beginPath();
+        cPts.forEach(function (pt, idx) {
+          var s = worldToScreen(pt[0], pt[1]);
+          if (idx === 0) ctx2d.moveTo(s.x, s.y); else ctx2d.lineTo(s.x, s.y);
+        });
+        ctx2d.stroke();
+        ctx2d.setLineDash([]);
+
+        // Knickpunkte markieren
+        cableChain.pts.forEach(function (pt) {
+          var s = worldToScreen(pt[0], pt[1]);
+          ctx2d.fillStyle = '#ffffff'; ctx2d.strokeStyle = preset.color; ctx2d.lineWidth = 1.8;
+          ctx2d.beginPath(); ctx2d.arc(s.x, s.y, 4, 0, Math.PI * 2); ctx2d.fill(); ctx2d.stroke();
+        });
+
+        // Ziel-Fangring & Längen-Tooltip
+        if (cableChain.hover) {
+          var hs = worldToScreen(cableChain.hover.x, cableChain.hover.y);
+          var snapCol = cableChain.hover.snapped === 'device' ? '#22c55e' : (cableChain.hover.snapped === 'tray' ? '#38bdf8' : preset.color);
+          ctx2d.strokeStyle = snapCol; ctx2d.lineWidth = 2.2;
+          ctx2d.beginPath(); ctx2d.arc(hs.x, hs.y, cableChain.hover.snapped ? 9 : 5, 0, Math.PI * 2); ctx2d.stroke();
+          var cTot = polyLengthM(cPts);
+          var snapInfo = cableChain.hover.snapped === 'device' ? (' • 🧲 ' + cableChain.hover.devName) : (cableChain.hover.snapped === 'tray' ? (' • 🛤️ ' + cableChain.hover.trayName) : '');
+          var cLbl = 'Σ ' + cTot.toFixed(2).replace('.', ',') + ' m' + snapInfo;
+          ctx2d.font = 'bold 10.5px sans-serif';
+          var ctw = ctx2d.measureText(cLbl).width + 12;
+          ctx2d.fillStyle = '#0f172a'; ctx2d.strokeStyle = snapCol; ctx2d.lineWidth = 1.2;
+          ctx2d.fillRect(hs.x + 12, hs.y - 24, ctw, 18); ctx2d.strokeRect(hs.x + 12, hs.y - 24, ctw, 18);
+          ctx2d.fillStyle = '#f8fafc'; ctx2d.textAlign = 'left'; ctx2d.textBaseline = 'middle';
+          ctx2d.fillText(cLbl, hs.x + 18, hs.y - 15);
+        }
+        ctx2d.restore();
+      }
+    };
+
+    // Trassen-Stückliste im BOM-Panel automatisch mitführen
+    var _origUpdateStats = updateHeaderAndStats;
+    updateHeaderAndStats = function () {
+      _origUpdateStats();
+      var box = document.getElementById('trayBomCard');
+      if (!box) return;
+      var p = getProj();
+      var trs = p.trays || [];
+      var byType = {};
+      trs.forEach(function (tr) {
+        var sp = getTrayTypeSpec(tr.type);
+        var key = sp.name + ' (' + (tr.widthMm || sp.defWidth) + ' mm)';
+        byType[key] = (byType[key] || 0) + polyLengthM(tr.pts || [[tr.x1, tr.y1], [tr.x2, tr.y2]]);
+      });
+      var keys = Object.keys(byType);
+      if (!keys.length) {
+        box.innerHTML = '<strong>🛤️ Kabeltrassen &amp; Kanäle (0 m)</strong><div style="font-size:11px; color:var(--muted);">Nutze „🛤️ Trasse / Kanal“ (Taste T) für Kabelrinnen, Boden-, Brüstungs- oder Kabelkanäle.</div>';
+      } else {
+        box.innerHTML = '<strong>🛤️ Kabeltrassen &amp; Kanäle (' + trs.length + ' Stränge)</strong>' +
+          keys.sort().map(function (k) {
+            return '<div class="bom-row"><span>' + k + '</span><b>' + byType[k].toFixed(1).replace('.', ',') + ' m</b></div>';
+          }).join('');
+      }
+    };
   })();
 
   document.body.classList.add('view-2d');
