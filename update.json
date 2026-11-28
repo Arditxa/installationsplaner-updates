@@ -1,12 +1,12 @@
 {
-  "version": "3.3.0",
-  "releaseDate": "2026-11-28",
-  "title": "Installationsplaner Pro v3.3.0 – Kabeltrassen, Ausbau & Profi-Kabelzeichner",
+  "version": "3.4.0",
+  "releaseDate": "2026-11-29",
+  "title": "Installationsplaner Pro v3.4.0 – Multi-Löschen, DIN-Türen & Kabel-Katalog",
   "changelog": [
-    "8 neue Kabeltrag- & Kanalsysteme (2D, 3D & DXF): Kabelrinne, Gitterrinne, Kabelleiter, E30-Trasse, Bodenkanal (UFK), Brüstungskanal (BRK), Kabelkanal (LFK) & Leerrohr",
-    "Zwischendecken (OWA-Raster 62,5 cm + Deckenhohlraum) & Zwischenböden (Doppelboden 60 cm) pro Raum in 2D und 3D",
-    "Neuer Profi-Kabelzeichner (Taste K): Mehrpunkt-Kabelzug, 90° Ortho / 45° Polar / Frei, 10 Kabeltypen, automatischer Fang an Bauteilen & Trassen + 3D-Steigleitungen",
-    "Manuell gezeichnete Leitungen bleiben bei Auto-Leitung erhalten + neue Bauteile: Bodentank, Unterflur-Zugkasten, Energiesäule & Brandschott S90"
+    "Multi-Lösch-Tool (Rahmen-Auswahl + Wisch-Radierer + Filter für Bauteile/Leitungen/Trassen/Wände)",
+    "Tür-Platzierung repariert: Tür rastet sauber mittig in schmale Flurwände ein (kein Wegspringen nach links/rechts), inkl. Zargen-Scharnier, Breite (0,75–1,80 m) & DIN Links/Rechts",
+    "Neuer unterteilter Kabel-Katalog mit 32 DIN/VDE-Kabeln in 7 Kategorien (NYM-J, NYY-J, E30/E90, BMA, EMA/KNX, Netzwerk/LWL, SAT/PA)",
+    "Leitungs-Beschriftungen bereinigt: nur noch reine Kabelnamen ohne Raum- oder Funktionszusätze"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/Ar3g6/installationsplaner-updates/refs/heads/main/index.html"
 }
