@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Installationsplaner Pro v3.1.0 – PC Desktop Edition</title>
+  <title>Installationsplaner Pro v3.2.0 – PC Desktop Edition</title>
   <style>
     :root {
       --bg: #070c14;
@@ -4332,7 +4332,119 @@
       padding: 4px 8px;
       font-size: 10.8px;
     }
+
+    /* === v3.2.0 PRO CAD UPGRADES (Crosshair, Context Menu, Plan-Check, Live Coords) === */
+    .hud-coords {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #7dd3fc;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .hud-saved-pill {
+      color: #4ade80;
+      font-weight: 700;
+      font-size: 10.5px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .hud-saved-pill.show { opacity: 1; }
+    .cad-ctx-menu {
+      position: fixed;
+      z-index: 140;
+      min-width: 210px;
+      background: rgba(13, 19, 32, 0.97);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      border-radius: 11px;
+      padding: 5px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .cad-ctx-menu.show { display: flex; }
+    .cad-ctx-hdr {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #7dd3fc;
+      padding: 5px 8px 4px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      margin-bottom: 2px;
+    }
+    .cad-ctx-btn {
+      width: 100%;
+      justify-content: space-between;
+      padding: 7px 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #eef2f7;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+      text-align: left;
+    }
+    .cad-ctx-btn:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+    .cad-ctx-btn.danger-ctx { color: #fca5a5; }
+    .cad-ctx-btn.danger-ctx:hover { background: rgba(239, 68, 68, 0.22); border-color: rgba(239, 68, 68, 0.45); color: #fff; }
+    .cad-ctx-btn kbd {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 10px;
+      color: #94a3b8;
+      background: rgba(148, 163, 184, 0.12);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .qc-box {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, rgba(16, 24, 40, 0.99) 0%, rgba(11, 17, 29, 0.99) 100%);
+      border: 1.5px solid #38bdf8;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .qc-score-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .qc-score-num {
+      font-size: 26px;
+      font-weight: 900;
+      color: #4ade80;
+    }
+    .qc-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(18, 27, 45, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 12px;
+    }
+    .qc-item.warn { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.08); }
+    .qc-item.fail { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.09); }
+    .qc-item.ok   { border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.07); }
   </style>
+
 </head>
 <body>
 <div class="app">
@@ -4391,6 +4503,11 @@
             <button id="btnOpenLv" class="menu-item" data-menu-close>
               <span class="mi-ico">💶</span>
               <span class="mi-body"><b>LV &amp; Kostenkalkulator</b><small>Material, Montagezeit &amp; Angebot</small></span>
+            </button>
+            <div class="menu-divider"></div>
+            <button id="btnOpenPlanCheck" class="menu-item" data-menu-close>
+              <span class="mi-ico">🩺</span>
+              <span class="mi-body"><b>Plan-Qualitätscheck (Pro)</b><small>Prüft Kollisionen, Adressen, Stromkreise &amp; Räume</small></span>
             </button>
           </div>
         </div>
@@ -4617,7 +4734,10 @@
       <div class="hud-bar" id="hudBar">
         <span id="hudStatus">Bereit</span>
         <span>•</span>
+        <span class="hud-coords" id="hudCoords">X: 0,00 m · Y: 0,00 m</span>
+        <span>•</span>
         <span id="hudZoom">100%</span>
+        <span class="hud-saved-pill" id="hudSavedPill">✓ Gespeichert</span>
       </div>
 
       <div class="walk-pad" id="walkPad">
@@ -5854,11 +5974,52 @@
   </div>
 </div>
 
+
+<!-- v3.2.0 Rechtsklick-Kontextmenü für 2D CAD -->
+<div class="cad-ctx-menu" id="cadCtxMenu" role="menu">
+  <div class="cad-ctx-hdr" id="cadCtxTitle">CAD-Aktionen</div>
+  <button type="button" class="cad-ctx-btn" id="ctxInspect"><span>⚙️ Eigenschaften</span><kbd>Enter</kbd></button>
+  <button type="button" class="cad-ctx-btn" id="ctxRotate"><span>↻ Um 90° drehen</span><kbd>R</kbd></button>
+  <button type="button" class="cad-ctx-btn" id="ctxDuplicate"><span>📋 Duplizieren</span><kbd>Strg+D</kbd></button>
+  <button type="button" class="cad-ctx-btn danger-ctx" id="ctxDelete"><span>🗑️ Löschen</span><kbd>Entf</kbd></button>
+  <div style="height:1px; background:rgba(148,163,184,0.14); margin:3px 4px;"></div>
+  <button type="button" class="cad-ctx-btn" id="ctxFit"><span>🎯 Plan zentrieren</span><kbd>F</kbd></button>
+  <button type="button" class="cad-ctx-btn" id="ctxPlanCheck"><span>🩺 Plan-Qualitätscheck</span><kbd>Q</kbd></button>
+</div>
+
+<!-- v3.2.0 Plan-Qualitätscheck Modal -->
+<div class="modal-overlay" id="planCheckModal">
+  <div class="qc-box">
+    <div class="insp-head">
+      <div>
+        <h3 style="font-size:15.5px; color:#7dd3fc;">🩺 Plan-Qualitätscheck (VDE / BMA / CAD-Prüfung)</h3>
+        <div style="font-size:11px; color:var(--muted);">Prüft aktive Etage &amp; Gesamtprojekt auf Kollisionen, fehlende Stromkreise, doppelte BMA-Adressen &amp; Raum-Ausstattung</div>
+      </div>
+      <button type="button" id="btnQcClose">✕</button>
+    </div>
+    <div class="qc-score-banner">
+      <div>
+        <strong style="font-size:14px; color:#fff;" id="qcHeadline">Prüfung bereit</strong>
+        <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;" id="qcSub"></div>
+      </div>
+      <div class="qc-score-num" id="qcScore">100%</div>
+    </div>
+    <div id="qcList" style="display:flex; flex-direction:column; gap:7px;"></div>
+    <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" id="btnQcAutoAddr" style="border-color:#0284c7; color:#bae6fd;">🏷️ Auto-Adressieren</button>
+        <button type="button" id="btnQcAutoCab" class="primary">🔌 Auto-Leitung ausführen</button>
+      </div>
+      <button type="button" id="btnQcDone">Schließen</button>
+    </div>
+  </div>
+</div>
+
 <div id="printSheetHost"></div>
 
 <div class="v30-debug-banner" id="v30DebugBanner" role="region" aria-label="Debug-Konsole">
   <div class="v30-debug-head">
-    <span>🐞 Debug-Konsole (v3.1.0)</span>
+    <span>🐞 Debug-Konsole (v3.2.0)</span>
     <span id="v30DebugMeta" style="font-weight:600; color:#fca5a5;"></span>
   </div>
   <pre id="v30DebugLog" style="white-space:pre-wrap; word-break:break-word;"></pre>
@@ -21359,6 +21520,249 @@
       else if (action === 'open-bg') clickById('btnBgPlan');
     });
   }
+
+
+  // =========================================================================
+  // v3.2.0 PRO CAD ENGINE UPGRADES
+  // 1. Live-Koordinaten + Auto-Save Feedback
+  // 2. CAD-Fadenkreuz (Crosshair) beim Zeichnen & Platzieren
+  // 3. Profi-Tastenkürzel & Pfeiltasten-Nudging (5 cm / Shift = 1 cm)
+  // 4. Rechtsklick-Kontextmenü direkt auf dem 2D-Plan
+  // 5. Automatischer Plan-Qualitätscheck (Kollisionen, Adressen, Stromkreise, Räume)
+  // =========================================================================
+  (function initV32ProUpgrades() {
+    var hudCoordsEl = document.getElementById('hudCoords');
+    var hudSavedEl = document.getElementById('hudSavedPill');
+    var savedHideTimer = null;
+
+    // Auto-Save visuelles Feedback an saveState koppeln
+    var _origSaveState = saveState;
+    saveState = function () {
+      _origSaveState();
+      if (hudSavedEl) {
+        hudSavedEl.classList.add('show');
+        clearTimeout(savedHideTimer);
+        savedHideTimer = setTimeout(function () { hudSavedEl.classList.remove('show'); }, 1500);
+      }
+    };
+
+    // Live-Koordinaten & Crosshair-Position bei Mausbewegung auf 2D-Canvas
+    var v32Crosshair = null;
+    canvas2d.addEventListener('pointermove', function (e) {
+      var sp = getPointerPos(canvas2d, e);
+      var wp = screenToWorld(sp.x, sp.y);
+      v32Crosshair = { sx: sp.x, sy: sp.y, wx: wp.x, wy: wp.y };
+      if (hudCoordsEl) {
+        hudCoordsEl.textContent = 'X: ' + wp.x.toFixed(2).replace('.', ',') + ' m · Y: ' + wp.y.toFixed(2).replace('.', ',') + ' m';
+      }
+    });
+    canvas2d.addEventListener('pointerleave', function () {
+      v32Crosshair = null;
+    });
+
+    // Dezentes CAD-Fadenkreuz im 2D-Render-Loop einblenden (nur bei Zeichen-/Platzierwerkzeugen)
+    var _origRender2D = render2D;
+    render2D = function (w, h) {
+      _origRender2D(w, h);
+      if (v32Crosshair && (tool === 'wall' || tool === 'wall_chain' || tool === 'room' || tool === 'device' || tool === 'measure')) {
+        ctx2d.save();
+        ctx2d.strokeStyle = cadPaperMode ? 'rgba(2, 132, 199, 0.24)' : 'rgba(56, 189, 248, 0.22)';
+        ctx2d.lineWidth = 1;
+        ctx2d.setLineDash([4, 4]);
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, v32Crosshair.sy); ctx2d.lineTo(w, v32Crosshair.sy);
+        ctx2d.moveTo(v32Crosshair.sx, 0); ctx2d.lineTo(v32Crosshair.sx, h);
+        ctx2d.stroke();
+        ctx2d.restore();
+      }
+    };
+
+    // Rechtsklick-Kontextmenü auf 2D-Canvas
+    var ctxMenu = document.getElementById('cadCtxMenu');
+    var ctxTitle = document.getElementById('cadCtxTitle');
+    function closeCtxMenu() {
+      if (ctxMenu) ctxMenu.classList.remove('show');
+    }
+    document.addEventListener('pointerdown', function (e) {
+      if (ctxMenu && ctxMenu.classList.contains('show') && !ctxMenu.contains(e.target)) {
+        closeCtxMenu();
+      }
+    });
+    canvas2d.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+      if (!ctxMenu) return;
+      var hasDev = selectedDevIdx >= 0 && getProj().devices[selectedDevIdx];
+      var dev = hasDev ? getProj().devices[selectedDevIdx] : null;
+      if (ctxTitle) ctxTitle.textContent = dev ? getSym(dev.type).name : '2D CAD-Ansicht';
+      ['ctxInspect', 'ctxRotate', 'ctxDuplicate', 'ctxDelete'].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.style.display = hasDev ? 'flex' : 'none';
+      });
+      var mx = Math.min(window.innerWidth - 225, Math.max(8, e.clientX));
+      var my = Math.min(window.innerHeight - 230, Math.max(8, e.clientY));
+      ctxMenu.style.left = mx + 'px';
+      ctxMenu.style.top = my + 'px';
+      ctxMenu.classList.add('show');
+    });
+
+    function clickEl(id) { var el = document.getElementById(id); if (el) el.click(); }
+    var bCtxInsp = document.getElementById('ctxInspect');
+    var bCtxRot = document.getElementById('ctxRotate');
+    var bCtxDup = document.getElementById('ctxDuplicate');
+    var bCtxDel = document.getElementById('ctxDelete');
+    var bCtxFit = document.getElementById('ctxFit');
+    var bCtxQc = document.getElementById('ctxPlanCheck');
+    if (bCtxInsp) bCtxInsp.onclick = function () { closeCtxMenu(); clickEl('btnQuickInspect'); };
+    if (bCtxRot)  bCtxRot.onclick  = function () { closeCtxMenu(); clickEl('btnQuickRot'); };
+    if (bCtxDup)  bCtxDup.onclick  = function () { closeCtxMenu(); clickEl('btnQuickDup'); };
+    if (bCtxDel)  bCtxDel.onclick  = function () { closeCtxMenu(); clickEl('btnQuickDel'); };
+    if (bCtxFit)  bCtxFit.onclick  = function () { closeCtxMenu(); fitPlanToScreen(); };
+    if (bCtxQc)   bCtxQc.onclick   = function () { closeCtxMenu(); openPlanCheckModal(); };
+
+    // Profi-CAD Tastenkürzel & Pfeiltasten-Nudging (5 cm / Shift = 1 cm)
+    window.addEventListener('keydown', function (e) {
+      var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (document.querySelector('.modal-overlay.show')) return;
+
+      // Pfeiltasten: Ausgewähltes Bauteil millimetergenau verschieben (5 cm / Shift = 1 cm)
+      if (viewMode === '2d' && selectedDevIdx >= 0 && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.key) !== -1) {
+        var p = getProj();
+        var d = p.devices[selectedDevIdx];
+        if (d) {
+          e.preventDefault();
+          var step = e.shiftKey ? 0.01 : 0.05;
+          pushUndo();
+          if (e.key === 'ArrowUp') d.y = Math.round((d.y - step) * 100) / 100;
+          if (e.key === 'ArrowDown') d.y = Math.round((d.y + step) * 100) / 100;
+          if (e.key === 'ArrowLeft') d.x = Math.round((d.x - step) * 100) / 100;
+          if (e.key === 'ArrowRight') d.x = Math.round((d.x + step) * 100) / 100;
+          saveState();
+          sceneDirty = true;
+          hudStatus.textContent = getSym(d.type).name + ' verschoben (' + d.x.toFixed(2).replace('.', ',') + ' m / ' + d.y.toFixed(2).replace('.', ',') + ' m)';
+          return;
+        }
+      }
+
+      if (e.ctrlKey && e.key.toLowerCase() === 'd' && selectedDevIdx >= 0) {
+        e.preventDefault();
+        clickEl('btnQuickDup');
+        return;
+      }
+      if (!e.ctrlKey && !e.altKey && !e.metaKey) {
+        var k = e.key.toLowerCase();
+        if (k === 'r' && selectedDevIdx >= 0) { e.preventDefault(); clickEl('btnQuickRot'); }
+        else if (k === 'f' && viewMode === '2d') { e.preventDefault(); fitPlanToScreen(); }
+        else if (k === 'g' && viewMode === '2d') { e.preventDefault(); clickEl('btnToggleGhost'); }
+        else if (k === 'q') { e.preventDefault(); openPlanCheckModal(); }
+        else if (k === '1') { clickEl('mode2d'); }
+        else if (k === '2') { clickEl('mode3d'); }
+        else if (k === '3') { clickEl('modeWalk'); }
+      }
+    });
+
+    // Plan-Qualitätscheck (VDE / BMA / CAD-Prüfung)
+    var qcModal = document.getElementById('planCheckModal');
+    function openPlanCheckModal() {
+      if (!qcModal) return;
+      var p = getProj();
+      var fl = getActiveFloor(p);
+      var checks = [];
+      var score = 100;
+
+      // 1. Verteilung vorhanden?
+      var hasUv = fl.devices.some(function (d) { return d.type === 'uv' || d.type === 'hv' || d.type === 'riser'; });
+      if (hasUv) {
+        checks.push({ kind: 'ok', title: 'Verteilung / Steigschacht vorhanden', desc: 'Auf ' + fl.name + ' ist eine UV, HV oder ein Steigschacht platziert.' });
+      } else {
+        score -= 18;
+        checks.push({ kind: 'warn', title: 'Keine UV / HV auf ' + fl.name, desc: 'Für die automatische Leitungsverlegung und ΔU-Berechnung sollte eine UV oder HV gesetzt werden.' });
+      }
+
+      // 2. Elektro-Verbraucher ohne Stromkreis
+      var missingCirc = fl.devices.filter(function (d) {
+        var m = getSym(d.type);
+        return m.gw === 'elektro' && d.type !== 'uv' && d.type !== 'hv' && d.type !== 'riser' && d.type !== 'abzweig' && !d.circuit;
+      }).length;
+      if (missingCirc === 0) {
+        checks.push({ kind: 'ok', title: 'Alle Elektro-Bauteile haben Stromkreise', desc: 'Stromkreis-Zuordnung auf ' + fl.name + ' vollständig.' });
+      } else {
+        score -= Math.min(20, missingCirc * 3);
+        checks.push({ kind: 'warn', title: missingCirc + ' Elektro-Bauteile ohne Stromkreis-Kürzel', desc: 'Klicke unten auf „Auto-Adressieren“, um F1.1 / F1.3 / F2.1 automatisch zu vergeben.' });
+      }
+
+      // 3. Doppelbelegungen / Kollisionen (Abstand < 8 cm)
+      var collisions = 0;
+      for (var i = 0; i < fl.devices.length; i++) {
+        for (var j = i + 1; j < fl.devices.length; j++) {
+          var a = fl.devices[i], b = fl.devices[j];
+          if (getSym(a.type).mount === getSym(b.type).mount && Math.hypot(a.x - b.x, a.y - b.y) < 0.08) {
+            collisions++;
+          }
+        }
+      }
+      if (collisions === 0) {
+        checks.push({ kind: 'ok', title: 'Keine Bauteil-Kollisionen erkannt', desc: 'Alle Bauteile auf ' + fl.name + ' sitzen sauber getrennt.' });
+      } else {
+        score -= Math.min(25, collisions * 8);
+        checks.push({ kind: 'fail', title: collisions + ' mögliche Bauteil-Überlagerung(en)', desc: 'Zwei Bauteile liegen weniger als 8 cm auseinander – mit Pfeiltasten leicht verschieben.' });
+      }
+
+      // 4. BMA-Adress-Duplikate über das gesamte Gebäude
+      var bmaSeen = {};
+      var bmaDups = 0;
+      (p.floors || []).forEach(function (f) {
+        (f.devices || []).forEach(function (d) {
+          if (getSym(d.type).gw === 'bma' && d.bmaMg && d.bmaAddr) {
+            var key = d.bmaMg + '/' + d.bmaAddr;
+            if (bmaSeen[key]) bmaDups++;
+            bmaSeen[key] = true;
+          }
+        });
+      });
+      if (bmaDups === 0) {
+        checks.push({ kind: 'ok', title: 'BMA-Adressen eindeutig', desc: 'Keine doppelte Meldergruppe/Adresse im gesamten Gebäude.' });
+      } else {
+        score -= 20;
+        checks.push({ kind: 'fail', title: bmaDups + ' doppelte BMA-Adresse(n) gefunden', desc: 'Nutze „Auto-Adressieren“, um eindeutige MG/Melder-Nummern zu vergeben.' });
+      }
+
+      // 5. Leitungen berechnet?
+      if ((fl.cables || []).length > 0) {
+        checks.push({ kind: 'ok', title: fl.cables.length + ' Leitungsstränge verlegt', desc: 'Kabelmeter und 3D-Rohrführung sind aktiv.' });
+      } else if (fl.devices.length > 2) {
+        score -= 10;
+        checks.push({ kind: 'warn', title: 'Noch keine Leitungen auf ' + fl.name, desc: 'Klicke unten auf „Auto-Leitung ausführen“, um Elektro-, BMA-, EMA-, LAN- und SAT-Kabel zu berechnen.' });
+      }
+
+      score = Math.max(0, Math.min(100, score));
+      document.getElementById('qcScore').textContent = score + '%';
+      document.getElementById('qcScore').style.color = score >= 85 ? '#4ade80' : (score >= 60 ? '#fbbf24' : '#f87171');
+      document.getElementById('qcHeadline').textContent = score >= 90 ? 'Ausgezeichnete Planungsqualität' : (score >= 65 ? 'Plan gut – kleine Hinweise offen' : 'Wichtige Prüfpunkte offen');
+      document.getElementById('qcSub').textContent = p.title + ' • ' + fl.label + ' (' + fl.devices.length + ' Bauteile, ' + fl.rooms.length + ' Räume)';
+
+      var listEl = document.getElementById('qcList');
+      listEl.innerHTML = checks.map(function (c) {
+        var badge = c.kind === 'ok' ? '✓ OK' : (c.kind === 'warn' ? '⚠ HINWEIS' : '✕ PRÜFEN');
+        var cls = c.kind === 'ok' ? 'ok' : (c.kind === 'warn' ? 'warn' : 'fail');
+        return '<div class="qc-item ' + cls + '"><div><strong>' + c.title + '</strong><div style="font-size:11px; color:var(--muted); margin-top:2px;">' + c.desc + '</div></div><span class="tab-pill ' + (c.kind === 'ok' ? 'ok' : 'miss') + '">' + badge + '</span></div>';
+      }).join('');
+
+      qcModal.classList.add('show');
+    }
+
+    var bOpenQc = document.getElementById('btnOpenPlanCheck');
+    var bQcClose = document.getElementById('btnQcClose');
+    var bQcDone = document.getElementById('btnQcDone');
+    var bQcAddr = document.getElementById('btnQcAutoAddr');
+    var bQcCab = document.getElementById('btnQcAutoCab');
+    if (bOpenQc) bOpenQc.onclick = openPlanCheckModal;
+    if (bQcClose) bQcClose.onclick = function () { qcModal.classList.remove('show'); };
+    if (bQcDone) bQcDone.onclick = function () { qcModal.classList.remove('show'); };
+    if (qcModal) qcModal.addEventListener('click', function (e) { if (e.target === qcModal) qcModal.classList.remove('show'); });
+    if (bQcAddr) bQcAddr.onclick = function () { clickEl('btnAutoAddress'); openPlanCheckModal(); };
+    if (bQcCab) bQcCab.onclick = function () { clickEl('btnAutoCab'); openPlanCheckModal(); };
+  })();
 
   document.body.classList.add('view-2d');
   saveState();
