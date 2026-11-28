@@ -1,0 +1,10 @@
+{
+  "version": "3.2.0",
+  "releaseDate": "2026-11-28",
+  "title": "Installationsplaner Pro v3.2.0",
+  "changelog": [
+    "Hier deine neuen Funktionen oder Fehlerbehebungen eintragen",
+    "Der Launcher lädt die neue index.html automatisch herunter"
+  ],
+  "downloadUrl": "https://raw.githubusercontent.com/DEIN-NAME/installationsplaner-updates/main/index.html"
+}
