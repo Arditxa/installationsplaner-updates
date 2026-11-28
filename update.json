@@ -1,12 +1,12 @@
 {
-  "version": "3.6.0",
+  "version": "3.7.0",
   "releaseDate": "2026-11-29",
-  "title": "Installationsplaner Pro v3.6.0 – Profi-Treppen (4 Formen, 3D-Geländer & Begehbar)",
+  "title": "Installationsplaner Pro v3.7.0 – Automatische Treppenlöcher & Deckenöffnungen",
   "changelog": [
-    "4 echte Treppenformen in 2D (DIN 1356) & 3D: U-Treppe 180° mit Zwischenpodest (beide Läufe bis zur vollen Geschosshöhe), Gerade Treppe, L-Treppe 90° mit Eckpodest und Wendeltreppe",
-    "4 architektonische 3D-Materialien (Eiche + Stahlwange, Glasbrüstung + Eiche, Sichtbeton + Edelstahl, Industrie-Stahl) mit offenen Stufen, schrägen Wangen, Handläufen und Geländern statt massivem weißem Block",
-    "Begehbare Treppen im 3D-Rundgang: Kamera steigt stufenweise mit hoch und runter + direkter Etagenwechsel-Button (EG ↔ OG) auf der Treppe",
-    "Treppen-Konfigurator mit DIN-18065-Schrittmaßprüfung (2s+a), variabler Länge/Breite/Steigungen, Spiegeln (Links-/Rechtslaufend), Geisterbild-Einrasten & 1-Klick-Sync über alle Etagen"
+    "Echtes 3D-Treppenloch in der oberen Etage: Geschossdecke, Bodenbelag, Doppelboden und Zwischendecke werden an jeder Treppe (U-, L-, Gerade- & Wendeltreppe, beliebig gedreht) automatisch ausgeschnitten",
+    "Nahtloser Geschossanschluss: Treppen steigen exakt bis zur Oberkante des oberen Geschosses (2,95 m) inkl. Deckenkanten-Laibung und passender Absturzsicherung / Treppenloch-Geländer (Austritt bleibt frei)",
+    "Einzel-Etagen-3D & Rundgang: Auf der oberen Etage siehst du direkt durch das offene Treppenloch hinunter auf die ankommende Treppe und kannst nach unten absteigen",
+    "2D-Plan & PDF-Druck: Auf der oberen Etage wird automatisch das offene DIN-1356-Treppenloch mit durchscheinenden Stufen und Hinweis (z. B. „⬇ Treppenloch (EG)“) angezeigt"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/Ar3g6/installationsplaner-updates/refs/heads/main/index.html"
 }
