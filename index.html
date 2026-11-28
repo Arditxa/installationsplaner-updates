@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Installationsplaner Pro v3.5.0 – PC Desktop Edition</title>
+  <title>Installationsplaner Pro v3.6.0 – PC Desktop Edition</title>
   <style>
     :root {
       --bg: #070c14;
@@ -4657,7 +4657,42 @@
       color: #ffffff;
       box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
     }
+
+    /* === v3.6.0 PRO STAIRS ENGINE (2D DIN 1356/18065, 3D ARCHITECTURAL & WALKABLE RUNDGANG) === */
+    .walk-stair-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 54px;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(11, 18, 32, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 26;
+      white-space: nowrap;
+    }
+    .walk-stair-banner.show { display: flex; }
+    .stair-din-pill {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .stair-din-pill.ok { background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.45); color: #86efac; }
+    .stair-din-pill.warn { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; }
   </style>
+
 
 
 
@@ -4936,6 +4971,19 @@
 
       <div class="dev-quick-bar" id="devQuickBar">
         <span class="dev-quick-title" id="devQuickTitle">Bauteil</span>
+        <select id="btnQuickStairShape" style="display:none; background:#070b12; color:#fff; border:1px solid rgba(56,189,248,0.45); border-radius:7px; padding:4px 6px; font-size:11px; font-weight:700;" title="Treppenform ändern">
+          <option value="u">U-Treppe 180°</option>
+          <option value="straight">Gerade</option>
+          <option value="l">L-Treppe 90°</option>
+          <option value="spiral">Wendel</option>
+        </select>
+        <select id="btnQuickStairMat" style="display:none; background:#070b12; color:#fff; border:1px solid rgba(56,189,248,0.45); border-radius:7px; padding:4px 6px; font-size:11px; font-weight:700;" title="Treppen-Material">
+          <option value="oak_steel">Eiche/Stahl</option>
+          <option value="glass_oak">Glas/Eiche</option>
+          <option value="concrete">Sichtbeton</option>
+          <option value="steel">Stahl</option>
+        </select>
+        <button type="button" id="btnQuickStairMirror" style="display:none;" title="Treppen-Laufrichtung spiegeln">⇄ Spiegeln</button>
         <button id="btnQuickInspect" class="active">⚙️ Eigenschaften</button>
         <button id="btnQuickRot">↻ 90°</button>
         <button id="btnQuickDup">📋 Kopie</button>
@@ -5031,6 +5079,30 @@
         <button type="button" id="btnDoorFlipSwing" style="padding:4px 8px; font-size:11px;" title="Öffnungsrichtung nach innen/außen umkehren (Leertaste)">⇅ Seite wechseln</button>
       </div>
 
+      <!-- v3.6.0 Schwebende Profi-Treppen-Leiste (beim Platzieren oder Bearbeiten einer Treppe) -->
+      <div class="cad-sub-float" id="stairFloatBar" aria-label="Treppe konfigurieren">
+        <span class="cad-sub-lbl">🪜 Treppe:</span>
+        <select id="stairFloatShapeSel" title="Treppenform wählen">
+          <option value="u" selected>U-Treppe 180° (Podest)</option>
+          <option value="straight">Gerade Treppe (1-läufig)</option>
+          <option value="l">L-Treppe 90° (Eckpodest)</option>
+          <option value="spiral">Wendeltreppe (Spindel)</option>
+        </select>
+        <select id="stairFloatMatSel" title="Material &amp; Stil in 3D">
+          <option value="oak_steel" selected>🪵 Eiche + Stahlwange</option>
+          <option value="glass_oak">✨ Glasbrüstung + Eiche</option>
+          <option value="concrete">🧱 Sichtbeton + Edelstahl</option>
+          <option value="steel">⚙️ Industrie-Stahl</option>
+        </select>
+        <select id="stairFloatRailSel" title="Geländer-Anordnung">
+          <option value="both" selected>Geländer: Beidseitig</option>
+          <option value="inner">Geländer: Innen</option>
+          <option value="outer">Geländer: Außen</option>
+          <option value="none">Ohne Geländer</option>
+        </select>
+        <button type="button" id="btnStairFloatMirror" style="padding:4px 8px; font-size:11px;" title="Laufrichtung links/rechts spiegeln">⇄ Spiegeln</button>
+      </div>
+
       <!-- Quick-Bar für markierte Trasse/Kanal -->
       <div class="dev-quick-bar" id="trayQuickBar">
         <span class="dev-quick-title" id="trayQuickTitle">🛤️ Trasse</span>
@@ -5068,6 +5140,12 @@
         <span>•</span>
         <span id="hudZoom">100%</span>
         <span class="hud-saved-pill" id="hudSavedPill">✓ Gespeichert</span>
+      </div>
+
+      <div class="walk-stair-banner" id="walkStairBanner">
+        <span id="walkStairInfo">🪜 Treppe • h = 0,00 m</span>
+        <button type="button" id="btnWalkFloorUp" class="primary" style="display:none; padding:4px 9px; font-size:11.5px;">⬆️ Hoch</button>
+        <button type="button" id="btnWalkFloorDown" style="display:none; padding:4px 9px; font-size:11.5px; border-color:#38bdf8; color:#bae6fd;">⬇️ Runter</button>
       </div>
 
       <div class="walk-pad" id="walkPad">
@@ -5413,6 +5491,63 @@
           </select>
         </div>
       </div>
+    </div>
+
+    <!-- v3.6.0 Treppen-Konfigurator (DIN 1356 / DIN 18065) -->
+    <div class="insp-section" id="inspSecStair" style="display:none;">
+      <div class="insp-section-title" style="color:#f59e0b;">🪜 Treppen-Konfigurator (DIN 1356 / DIN 18065)</div>
+      <div class="insp-grid-2">
+        <div class="insp-field">
+          <label for="inspStairShape">Treppenform</label>
+          <select id="inspStairShape" class="insp-select">
+            <option value="u">U-Treppe 180° (Podest)</option>
+            <option value="straight">Gerade Treppe (1-läufig)</option>
+            <option value="l">L-Treppe 90° (Eckpodest)</option>
+            <option value="spiral">Wendeltreppe (Spindel)</option>
+          </select>
+        </div>
+        <div class="insp-field">
+          <label for="inspStairMat">Material / 3D-Optik</label>
+          <select id="inspStairMat" class="insp-select">
+            <option value="oak_steel">Eiche + Stahlwange</option>
+            <option value="glass_oak">Modern Glas + Eiche</option>
+            <option value="concrete">Sichtbeton + Edelstahl</option>
+            <option value="steel">Industrie-Stahltreppe</option>
+          </select>
+        </div>
+      </div>
+      <div class="insp-grid-3">
+        <div class="insp-field">
+          <label for="inspStairW">Länge (m)</label>
+          <input type="number" id="inspStairW" class="insp-input" step="0.10" min="1.20" max="6.00" />
+        </div>
+        <div class="insp-field">
+          <label for="inspStairD">Breite (m)</label>
+          <input type="number" id="inspStairD" class="insp-input" step="0.10" min="0.80" max="4.00" />
+        </div>
+        <div class="insp-field">
+          <label for="inspStairSteps">Steigungen</label>
+          <input type="number" id="inspStairSteps" class="insp-input" step="1" min="10" max="24" />
+        </div>
+      </div>
+      <div class="insp-grid-2">
+        <div class="insp-field">
+          <label for="inspStairRail">Geländer / Handlauf</label>
+          <select id="inspStairRail" class="insp-select">
+            <option value="both">Beidseitig</option>
+            <option value="inner">Nur Innenseite (Auge)</option>
+            <option value="outer">Nur Außenseite</option>
+            <option value="none">Kein Geländer</option>
+          </select>
+        </div>
+        <div class="insp-field" style="justify-content:flex-end;">
+          <label style="display:flex; align-items:center; gap:7px; cursor:pointer; padding:7px 2px; color:#e2e8f0; text-transform:none; font-size:12px;">
+            <input type="checkbox" id="inspStairMirror" style="width:16px; height:16px; accent-color:#38bdf8;" />
+            Laufrichtung spiegeln (L/R)
+          </label>
+        </div>
+      </div>
+      <div id="inspStairDinInfo" class="stair-din-pill ok">DIN 18065: 16 Stg. • s = 16,6 cm • a = 26,0 cm • 2s+a = 59,2 cm</div>
     </div>
 
     <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
@@ -6375,7 +6510,7 @@
 
 <div class="v30-debug-banner" id="v30DebugBanner" role="region" aria-label="Debug-Konsole">
   <div class="v30-debug-head">
-    <span>🐞 Debug-Konsole (v3.5.0)</span>
+    <span>🐞 Debug-Konsole (v3.6.0)</span>
     <span id="v30DebugMeta" style="font-weight:600; color:#fca5a5;"></span>
   </div>
   <pre id="v30DebugLog" style="white-space:pre-wrap; word-break:break-word;"></pre>
@@ -7518,7 +7653,7 @@
   var pan = { x: 40, y: 40 };
   var zoom = 48;
   var dragState = null;
-  var walk = { x: 2.6, y: 2.3, yaw: 0.45, pitch: 0.0, keys: {} };
+  var walk = { x: 2.6, y: 2.3, z: 0.0, yaw: 0.45, pitch: 0.0, keys: {} };
   var cam3d = { yaw: 1.12, pitch: 0.54, dist: 11.8, targetX: 4.75, targetY: 2.75 };
   var sceneDirty = true;
   var activeDrawerTab = 'tab';
@@ -9237,7 +9372,7 @@
             );
           }
           // Weicher Boden-Kontaktschatten unter jedem Möbelstück für maximale 3D-Tiefe
-          var sHw = ((meta.fw || 1.2) * 0.58), sHd = ((meta.fd || 0.7) * 0.58);
+          var sHw = ((Number(dev.fw) || meta.fw || 1.2) * 0.56), sHd = ((Number(dev.fd) || meta.fd || 0.7) * 0.56);
           function sPt(lx, lz) { return [wx + fr[0] * lx + fn[0] * lz, 0.007, wz + fr[2] * lx + fn[2] * lz]; }
           pushQuad(bShadow, sPt(-sHw, sHd), sPt(sHw, sHd), sPt(sHw, -sHd), sPt(-sHw, -sHd), [0, 1, 0], [0, 1], [1, 1], [1, 0], [0, 0], [1, 1, 1]);
 
@@ -9343,12 +9478,9 @@
           } else if (meta.model === 'arch_column') {
             fBox(bSolid, 0, wallH * 0.5, 0, 0.36, wallH, 0.36, [0.52, 0.56, 0.62]);
           } else if (meta.model === 'arch_stairs') {
-            // Realistische Betontreppe mit Stufen & Podest
-            for (var st = 0; st < 8; st++) {
-              var sh = Math.min(wallH - 0.1, (st + 1) * 0.18);
-              fBox(bSolid, -1.05 + st * 0.28, sh * 0.5, -0.45, 0.27, sh, 0.85, [0.74, 0.77, 0.81]);
-            }
-            fBox(bSolid, 1.05, Math.min(wallH * 0.55, 1.44) * 0.5, 0, 0.50, Math.min(wallH * 0.55, 1.44), 1.80, [0.68, 0.72, 0.77]);
+            buildStair3D(dev, wx, wz, fRot, wallH, {
+              bSolid: bSolid, bMetal: bMetal, bWood: bWood, bPlaster: bPlaster, bGlass: bGlass
+            });
           }
           break;
         }
@@ -9583,7 +9715,7 @@
     var eye, view;
 
     if (viewMode === 'walk') {
-      eye = [walk.x, 1.65, walk.y];
+      eye = [walk.x, (walk.z || 0) + 1.65, walk.y];
       var lookDir = [Math.cos(walk.yaw) * Math.cos(walk.pitch), Math.sin(walk.pitch), Math.sin(walk.yaw) * Math.cos(walk.pitch)];
       view = mat4LookAt(eye, [eye[0] + lookDir[0], eye[1] + lookDir[1], eye[2] + lookDir[2]], [0, 1, 0]);
     } else {
@@ -11949,7 +12081,7 @@
       var meta = getSym(dev.type);
       if (meta.mount !== 'floor') return;
       var s = worldToScreen(dev.x, dev.y);
-      var fw = (meta.fw || 1.2) * zoom, fd = (meta.fd || 0.7) * zoom;
+      var fw = (Number(dev.fw) || meta.fw || 1.2) * zoom, fd = (Number(dev.fd) || meta.fd || 0.7) * zoom;
       ctx2d.save();
       ctx2d.translate(s.x, s.y);
       ctx2d.rotate(dev.rot || 0);
@@ -11963,37 +12095,7 @@
         ctx2d.fillRect(-fw * 0.5, -fd * 0.5, fw, fd);
         ctx2d.strokeRect(-fw * 0.5, -fd * 0.5, fw, fd);
       } else if (dev.type === 'arch_stairs') {
-        // Echte DIN-1356-Treppendarstellung mit parallelen Stufen, Podest & Lauflinie mit Pfeil (wie im Foto!)
-        ctx2d.fillStyle = isPaper ? '#ffffff' : 'rgba(148, 163, 184, 0.14)';
-        ctx2d.strokeStyle = isSel ? '#0284c7' : (isPaper ? '#1e293b' : '#cbd5e1');
-        ctx2d.lineWidth = isSel ? 2.2 : 1.2;
-        ctx2d.fillRect(-fw * 0.5, -fd * 0.5, fw, fd);
-        ctx2d.strokeRect(-fw * 0.5, -fd * 0.5, fw, fd);
-        // Mitteltrennwand / Treppenauge
-        ctx2d.beginPath(); ctx2d.moveTo(-fw * 0.5, 0); ctx2d.lineTo(fw * 0.28, 0); ctx2d.stroke();
-        // Parallele Stufen (oberer & unterer Lauf)
-        var stepCnt = 9;
-        var runW = fw * 0.78;
-        ctx2d.lineWidth = 0.85;
-        ctx2d.beginPath();
-        for (var st = 1; st <= stepCnt; st++) {
-          var sx = -fw * 0.5 + (st / stepCnt) * runW;
-          ctx2d.moveTo(sx, -fd * 0.5); ctx2d.lineTo(sx, fd * 0.5);
-        }
-        ctx2d.stroke();
-        // Lauflinie + Pfeilspitze (DIN 1356)
-        ctx2d.strokeStyle = isPaper ? '#334155' : '#94a3b8';
-        ctx2d.lineWidth = 1.0;
-        ctx2d.beginPath();
-        ctx2d.moveTo(-fw * 0.42, -fd * 0.25); ctx2d.lineTo(fw * 0.36, -fd * 0.25);
-        ctx2d.lineTo(fw * 0.36, fd * 0.25); ctx2d.lineTo(-fw * 0.36, fd * 0.25);
-        // Pfeil
-        ctx2d.moveTo(-fw * 0.36, fd * 0.25); ctx2d.lineTo(-fw * 0.26, fd * 0.18);
-        ctx2d.moveTo(-fw * 0.36, fd * 0.25); ctx2d.lineTo(-fw * 0.26, fd * 0.32);
-        ctx2d.stroke();
-        // Antrittskreis
-        ctx2d.fillStyle = isPaper ? '#334155' : '#94a3b8';
-        ctx2d.beginPath(); ctx2d.arc(-fw * 0.42, -fd * 0.25, Math.max(2, zoom * 0.05), 0, Math.PI * 2); ctx2d.fill();
+        drawStair2D(ctx2d, dev, fw, fd, zoom, isPaper, isSel);
       } else if (dev.type === 'riser') {
         // Steigschacht DIN-Symbol (weißes Quadrat mit Kreuz + 4 farbigen Punkten)
         ctx2d.fillStyle = isPaper ? '#fffbeb' : 'rgba(245, 158, 11, 0.22)';
@@ -12526,12 +12628,17 @@
         ctx2d.save();
         ctx2d.globalAlpha = isCtrl && wSnap ? 0.92 : 0.65;
         if (hMeta.mount === 'floor') {
-          var hfw = (hMeta.fw || 1.2) * zoom, hfd = (hMeta.fd || 0.7) * zoom;
+          var prevDim = (selectedSym === 'arch_stairs') ? getDefaultStairSize(activeStairShape) : { fw: hMeta.fw || 1.2, fd: hMeta.fd || 0.7 };
+          var hfw = prevDim.fw * zoom, hfd = prevDim.fd * zoom;
           ctx2d.translate(hs.x, hs.y); ctx2d.rotate(hRot);
-          ctx2d.fillStyle = 'rgba(2, 132, 199, 0.16)';
-          ctx2d.strokeStyle = '#0284c7'; ctx2d.lineWidth = 1.6; ctx2d.setLineDash([5, 3]);
-          ctx2d.fillRect(-hfw * 0.5, -hfd * 0.5, hfw, hfd);
-          ctx2d.strokeRect(-hfw * 0.5, -hfd * 0.5, hfw, hfd);
+          if (selectedSym === 'arch_stairs') {
+            drawStair2D(ctx2d, { type: 'arch_stairs', stairShape: activeStairShape, stairMirror: activeStairMirror, stairSteps: 16, fw: prevDim.fw, fd: prevDim.fd }, hfw, hfd, zoom, isPaper, true);
+          } else {
+            ctx2d.fillStyle = 'rgba(2, 132, 199, 0.16)';
+            ctx2d.strokeStyle = '#0284c7'; ctx2d.lineWidth = 1.6; ctx2d.setLineDash([5, 3]);
+            ctx2d.fillRect(-hfw * 0.5, -hfd * 0.5, hfw, hfd);
+            ctx2d.strokeRect(-hfw * 0.5, -hfd * 0.5, hfw, hfd);
+          }
         } else {
           var hSymR = Math.max(7.5, Math.min(13.5, zoom * 0.155));
           drawDinSymbol(ctx2d, selectedSym, hs.x, hs.y, hSymR, hRot, isPaper);
@@ -13168,6 +13275,10 @@
     var drFB = document.getElementById('doorFloatBar');
     if (erFB) erFB.classList.toggle('show', viewMode === '2d' && tool === 'erase');
     if (drFB) drFB.classList.toggle('show', viewMode === '2d' && tool === 'door');
+    var stFB = document.getElementById('stairFloatBar');
+    if (stFB) stFB.classList.toggle('show', viewMode === '2d' && tool === 'device' && selectedSym === 'arch_stairs');
+    var wStB = document.getElementById('walkStairBanner');
+    if (wStB && viewMode !== 'walk') wStB.classList.remove('show');
     var cabPop = document.getElementById('cabPickerPopover');
     if (cabPop && tool !== 'cable') cabPop.classList.remove('show');
     if (tool !== 'select') {
@@ -14300,6 +14411,13 @@
     var d = p.devices[idx], m = getSym(d.type);
     var sub = getDevBadgeText(d) || (m.mount === 'floor' ? 'Möbel' : ('h=' + getDevHeight(d).toFixed(2).replace('.', ',') + 'm'));
     devQuickTitle.innerHTML = m.name + '<span class="dev-quick-sub">' + sub + '</span>';
+    var isStairQ = (d.type === 'arch_stairs');
+    var qSh = document.getElementById('btnQuickStairShape');
+    var qMt = document.getElementById('btnQuickStairMat');
+    var qMr = document.getElementById('btnQuickStairMirror');
+    if (qSh) { qSh.style.display = isStairQ ? 'inline-block' : 'none'; if (isStairQ) qSh.value = d.stairShape || 'u'; }
+    if (qMt) { qMt.style.display = isStairQ ? 'inline-block' : 'none'; if (isStairQ) qMt.value = d.stairMat || 'oak_steel'; }
+    if (qMr) { qMr.style.display = isStairQ ? 'inline-flex' : 'none'; }
     devQuickBar.classList.add('show');
   }
 
@@ -14343,6 +14461,21 @@
     document.getElementById('inspSecBma').style.display = (m.gw === 'bma') ? 'flex' : 'none';
     document.getElementById('inspSecEma').style.display = (m.gw === 'ema') ? 'flex' : 'none';
     document.getElementById('inspSecNetSat').style.display = (m.gw === 'netz' || m.gw === 'sat') ? 'flex' : 'none';
+    var secSt = document.getElementById('inspSecStair');
+    if (secSt) {
+      secSt.style.display = (d.type === 'arch_stairs') ? 'flex' : 'none';
+      if (d.type === 'arch_stairs') {
+        var stCfg = normalizeStairConfig(d);
+        document.getElementById('inspStairShape').value = stCfg.shape;
+        document.getElementById('inspStairMat').value = stCfg.mat;
+        document.getElementById('inspStairW').value = stCfg.fw.toFixed(2);
+        document.getElementById('inspStairD').value = stCfg.fd.toFixed(2);
+        document.getElementById('inspStairSteps').value = String(stCfg.steps);
+        document.getElementById('inspStairRail').value = stCfg.rail;
+        document.getElementById('inspStairMirror').checked = !!stCfg.mirror;
+        updateStairDinPreview();
+      }
+    }
 
     if (m.gw === 'elektro') {
       inspCircuit.value = d.circuit || '';
@@ -14376,7 +14509,7 @@
       inspNetIp.value = d.ip || ((d.type.indexOf('cam') === 0 || d.type === 'vss_ir') ? 'IP65' : 'IP20');
     }
 
-    var canSyncFloors = (p.floors.length > 1) && (['riser', 'uv', 'hv', 'bmz', 'emz', 'rack'].indexOf(d.type) >= 0);
+    var canSyncFloors = (p.floors.length > 1) && (['riser', 'arch_stairs', 'uv', 'hv', 'bmz', 'emz', 'rack'].indexOf(d.type) >= 0);
     document.getElementById('btnInspSyncFloors').style.display = canSyncFloors ? 'inline-flex' : 'none';
     showQuickBar(idx);
     devInspectorModal.classList.add('show');
@@ -14430,6 +14563,15 @@
     } else if (m.gw === 'netz' || m.gw === 'sat') {
       d.port = inspPort.value.trim();
       d.ip = inspNetIp.value;
+    }
+    if (d.type === 'arch_stairs') {
+      d.stairShape = document.getElementById('inspStairShape').value || 'u';
+      d.stairMat = document.getElementById('inspStairMat').value || 'oak_steel';
+      d.fw = Math.max(1.0, Math.min(6.0, parseFloat(document.getElementById('inspStairW').value) || 2.60));
+      d.fd = Math.max(0.8, Math.min(4.0, parseFloat(document.getElementById('inspStairD').value) || 1.80));
+      d.stairSteps = Math.max(10, Math.min(24, parseInt(document.getElementById('inspStairSteps').value, 10) || 16));
+      d.stairRail = document.getElementById('inspStairRail').value || 'both';
+      d.stairMirror = !!document.getElementById('inspStairMirror').checked;
     }
 
     if (p.cables && p.cables.length) computeAutoCables(p);
@@ -14574,7 +14716,7 @@
       var dx = wx - f.x, dy = wy - f.y;
       var lx = dx * Math.cos(ang) - dy * Math.sin(ang);
       var ly = dx * Math.sin(ang) + dy * Math.cos(ang);
-      if (Math.abs(lx) <= (fm.fw || 1.2) * 0.52 && Math.abs(ly) <= (fm.fd || 0.7) * 0.52) {
+      if (Math.abs(lx) <= (Number(f.fw) || fm.fw || 1.2) * 0.52 && Math.abs(ly) <= (Number(f.fd) || fm.fd || 0.7) * 0.52) {
         return j;
       }
     }
@@ -15482,9 +15624,11 @@
       if (meta.mount !== 'floor') return;
       if (meta.gw !== 'moebel') usedTypes[dev.type] = (usedTypes[dev.type] || 0) + 1;
       var s = w2p(dev.x, dev.y);
-      var fw = (meta.fw || 1.2) * pxPerM, fd = (meta.fd || 0.7) * pxPerM;
+      var fw = (Number(dev.fw) || meta.fw || 1.2) * pxPerM, fd = (Number(dev.fd) || meta.fd || 0.7) * pxPerM;
       c.save(); c.translate(s.x, s.y); c.rotate(dev.rot || 0);
-      if (dev.type === 'riser') {
+      if (dev.type === 'arch_stairs') {
+        drawStair2D(c, dev, fw, fd, pxPerM, isLight, false);
+      } else if (dev.type === 'riser') {
         c.fillStyle = isLight ? 'rgba(245, 158, 11, 0.25)' : 'rgba(245, 158, 11, 0.24)';
         c.strokeStyle = '#d97706'; c.lineWidth = 1.6 * f;
         c.fillRect(-fw * 0.5, -fd * 0.5, fw, fd); c.strokeRect(-fw * 0.5, -fd * 0.5, fw, fd);
@@ -21236,11 +21380,30 @@
             addLine(lay, sx + hw * cR + hd * sR, sy + hw * sR - hd * cR, sx - hw * cR - hd * sR, sy - hw * sR + hd * cR);
             addText(lay, sx, sy, 0.14 * scale, dev.note ? ('ST ' + dev.note) : 'ST', 0, true);
           } else if (dev.type === 'arch_stairs') {
+            var stCfgD = normalizeStairConfig(dev);
+            var sFwD = stCfgD.fw * scale, sFdD = stCfgD.fd * scale;
             var cS = Math.cos(aCad), sS = Math.sin(aCad);
-            for (var st = -3; st <= 3; st++) {
-              var lx = st * (fw * 0.11);
-              addLine(lay, sx + lx * cS - (-fd * 0.5) * sS, sy + lx * sS + (-fd * 0.5) * cS,
-                           sx + lx * cS - ( fd * 0.5) * sS, sy + lx * sS + ( fd * 0.5) * cS);
+            function sDxfPt(lx, ly) { return [sx + lx * cS - ly * sS, sy + lx * sS + ly * cS]; }
+            if (stCfgD.shape === 'spiral') {
+              addCircle(lay, sx, sy, Math.min(sFwD, sFdD) * 0.5);
+              addCircle(lay, sx, sy, Math.min(sFwD, sFdD) * 0.08);
+              for (var spD = 0; spD < stCfgD.steps; spD++) {
+                var angD = (spD / stCfgD.steps) * Math.PI * 2;
+                var rOut = Math.min(sFwD, sFdD) * 0.5, rIn = rOut * 0.16;
+                addLine(lay, sx + Math.cos(angD) * rIn, sy + Math.sin(angD) * rIn, sx + Math.cos(angD) * rOut, sy + Math.sin(angD) * rOut);
+              }
+            } else {
+              var nRunD = stCfgD.shape === 'u' ? Math.max(4, Math.floor(stCfgD.steps / 2)) : stCfgD.steps;
+              var runLenD = stCfgD.shape === 'u' ? sFwD * 0.72 : sFwD;
+              for (var st = 1; st <= nRunD; st++) {
+                var lx = -sFwD * 0.5 + (st / nRunD) * runLenD;
+                var pA = sDxfPt(lx, -sFdD * 0.5), pB = sDxfPt(lx, sFdD * 0.5);
+                addLine(lay, pA[0], pA[1], pB[0], pB[1]);
+              }
+              if (stCfgD.shape === 'u') {
+                var pM1 = sDxfPt(-sFwD * 0.5, 0), pM2 = sDxfPt(-sFwD * 0.5 + runLenD, 0);
+                addLine(lay, pM1[0], pM1[1], pM2[0], pM2[1]);
+              }
             }
           } else if (dev.type !== 'arch_column') {
             addText(lay, sx, sy, 0.11 * scale, meta.name.split(' ')[0], 0, true);
@@ -21825,6 +21988,34 @@
         }
         var newDevObj = { type: selectedSym, x: pxNew, y: pyNew, rot: initRot };
         if (snappedWallIdx !== undefined) newDevObj.wallIdx = snappedWallIdx;
+        if (selectedSym === 'arch_stairs') {
+          var sDef = getDefaultStairSize(activeStairShape);
+          newDevObj.stairShape = activeStairShape;
+          newDevObj.stairMat = activeStairMat;
+          newDevObj.stairRail = activeStairRail;
+          newDevObj.stairMirror = !!activeStairMirror;
+          newDevObj.stairSteps = 16;
+          newDevObj.fw = sDef.fw;
+          newDevObj.fd = sDef.fd;
+          // Automatisches Einrasten auf Treppe aus Geisterbild-Etage!
+          if (showGhostFloor) {
+            var gFlS = getGhostFloor(p);
+            if (gFlS && gFlS.devices) {
+              var matchS = gFlS.devices.find(function (gd) { return gd.type === 'arch_stairs' && Math.hypot(gd.x - wp.x, gd.y - wp.y) < 1.1; });
+              if (matchS) {
+                newDevObj.x = matchS.x; newDevObj.y = matchS.y; newDevObj.rot = matchS.rot || 0;
+                newDevObj.stairShape = matchS.stairShape || newDevObj.stairShape;
+                newDevObj.stairMat = matchS.stairMat || newDevObj.stairMat;
+                newDevObj.stairRail = matchS.stairRail || newDevObj.stairRail;
+                newDevObj.stairMirror = !!matchS.stairMirror;
+                newDevObj.stairSteps = matchS.stairSteps || 16;
+                newDevObj.fw = matchS.fw || newDevObj.fw;
+                newDevObj.fd = matchS.fd || newDevObj.fd;
+                hudStatus.textContent = '🪜 Treppe exakt auf ' + gFlS.name + '-Treppenhaus ausgerichtet ✓';
+              }
+            }
+          }
+        }
         p.devices.push(newDevObj);
         saveState(); sceneDirty = true; updateHeaderAndStats();
       } else if (tool === 'erase') {
@@ -22262,6 +22453,7 @@
     if (viewMode === 'walk') {
       if (dx && canWalkTo(walk.x + dx, walk.y)) walk.x += dx;
       if (dy && canWalkTo(walk.x, walk.y + dy)) walk.y += dy;
+      if (typeof updateWalkStairPhysics === 'function') updateWalkStairPhysics();
     } else {
       var pan3dSpd = cam3d.dist * 0.015;
       if (fwd)   { cam3d.targetX -= Math.cos(cam3d.yaw) * pan3dSpd; cam3d.targetY -= Math.sin(cam3d.yaw) * pan3dSpd; }
@@ -24067,6 +24259,666 @@
         }
       }
     };
+  })();
+
+
+  // =========================================================================
+  // v3.6.0 PROFI-TREPPEN-ENGINE (DIN 1356 / DIN 18065, 3D-ARCHITEKTUR & BEGEHBARER RUNDGANG)
+  // =========================================================================
+  var activeStairShape = 'u';
+  var activeStairMat = 'oak_steel';
+  var activeStairRail = 'both';
+  var activeStairMirror = false;
+
+  function getDefaultStairSize(shape) {
+    if (shape === 'straight') return { fw: 3.40, fd: 1.05 };
+    if (shape === 'l')        return { fw: 2.80, fd: 2.40 };
+    if (shape === 'spiral')   return { fw: 1.80, fd: 1.80 };
+    return { fw: 2.60, fd: 1.90 }; // U-Treppe 180°
+  }
+
+  function normalizeStairConfig(dev) {
+    var shape = (dev && dev.stairShape) || 'u';
+    var defSz = getDefaultStairSize(shape);
+    var fw = (dev && Number(dev.fw)) ? Number(dev.fw) : defSz.fw;
+    var fd = (dev && Number(dev.fd)) ? Number(dev.fd) : defSz.fd;
+    var steps = (dev && parseInt(dev.stairSteps, 10)) ? Math.max(10, Math.min(24, parseInt(dev.stairSteps, 10))) : 16;
+    var mat = (dev && dev.stairMat) || 'oak_steel';
+    var rail = (dev && dev.stairRail) || 'both';
+    var mirror = !!(dev && dev.stairMirror);
+    return { shape: shape, fw: fw, fd: fd, steps: steps, mat: mat, rail: rail, mirror: mirror };
+  }
+
+  function calcStairDin18065(cfg, floorH) {
+    var H = (floorH || 2.65) * 100; // cm
+    var n = cfg.steps || 16;
+    var s = H / n; // Steigung cm
+    var a = 26.0;
+    if (cfg.shape === 'straight') {
+      a = (cfg.fw * 100) / Math.max(1, n - 1);
+    } else if (cfg.shape === 'u') {
+      var runCm = Math.max(80, cfg.fw * 100 - Math.min(cfg.fd * 50, cfg.fw * 35));
+      a = runCm / Math.max(1, Math.floor(n / 2) - 1);
+    } else if (cfg.shape === 'l') {
+      var legA = Math.max(70, cfg.fw * 100 - 95);
+      var legB = Math.max(70, cfg.fd * 100 - 95);
+      a = (legA + legB) / Math.max(1, n - 2);
+    } else if (cfg.shape === 'spiral') {
+      var rWalk = (Math.min(cfg.fw, cfg.fd) * 0.34) * 100;
+      a = (2 * Math.PI * rWalk) / n;
+    }
+    var stepRule = 2 * s + a;
+    var ok = (s >= 14.0 && s <= 20.5 && a >= 21.0 && a <= 34.0 && stepRule >= 57.0 && stepRule <= 67.0);
+    return { s: s, a: a, rule: stepRule, ok: ok, n: n };
+  }
+
+  function updateStairDinPreview() {
+    var box = document.getElementById('inspStairDinInfo');
+    if (!box) return;
+    var cfg = {
+      shape: document.getElementById('inspStairShape').value || 'u',
+      fw: parseFloat(document.getElementById('inspStairW').value) || 2.60,
+      fd: parseFloat(document.getElementById('inspStairD').value) || 1.90,
+      steps: parseInt(document.getElementById('inspStairSteps').value, 10) || 16
+    };
+    var din = calcStairDin18065(cfg, 2.65);
+    box.className = 'stair-din-pill ' + (din.ok ? 'ok' : 'warn');
+    box.textContent = (din.ok ? '✓ DIN 18065 OK: ' : '⚠ DIN 18065 prüfen: ') +
+      din.n + ' Stg. • s = ' + din.s.toFixed(1).replace('.', ',') + ' cm • a = ' + din.a.toFixed(1).replace('.', ',') + ' cm • 2s+a = ' + din.rule.toFixed(1).replace('.', ',') + ' cm';
+  }
+
+  // 1. PRÄZISE 2D DIN-1356 TREPPENDARSTELLUNG (U-TREPPE, GERADE, L-TREPPE, WENDEL + BRUCHLINIE & PFEIL)
+  function drawStair2D(ctx, dev, fw, fd, z, isPaper, isSel) {
+    var cfg = normalizeStairConfig(dev);
+    var mSign = cfg.mirror ? -1 : 1;
+    var strokeMain = isSel ? '#0284c7' : (isPaper ? '#0f172a' : '#e2e8f0');
+    var strokeStep = isSel ? '#0284c7' : (isPaper ? '#334155' : '#94a3b8');
+    var strokeLine = isPaper ? '#0f172a' : '#38bdf8';
+    var fillBg = isPaper ? '#ffffff' : 'rgba(148, 163, 184, 0.14)';
+    var fillLanding = isPaper ? '#f8fafc' : 'rgba(148, 163, 184, 0.22)';
+
+    ctx.save();
+    if (cfg.mirror) ctx.scale(1, -1);
+
+    function drawArrowHead(x, y, ang, sz) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - Math.cos(ang - 0.5) * sz, y - Math.sin(ang - 0.5) * sz);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - Math.cos(ang + 0.5) * sz, y - Math.sin(ang + 0.5) * sz);
+      ctx.stroke();
+    }
+
+    if (cfg.shape === 'spiral') {
+      var rad = Math.min(fw, fd) * 0.5;
+      var rCore = Math.max(4, rad * 0.16);
+      ctx.fillStyle = fillBg;
+      ctx.strokeStyle = strokeMain;
+      ctx.lineWidth = isSel ? 2.4 : 1.5;
+      ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Radiale Stufenkanten (untere 60% durchgezogen, obere gestrichelt nach DIN 1356)
+      var nSp = cfg.steps;
+      for (var i = 0; i < nSp; i++) {
+        var a0 = (i / nSp) * Math.PI * 2;
+        ctx.strokeStyle = strokeStep;
+        ctx.lineWidth = 0.9;
+        ctx.setLineDash(i > nSp * 0.62 ? [4, 3] : []);
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a0) * rCore, Math.sin(a0) * rCore);
+        ctx.lineTo(Math.cos(a0) * rad, Math.sin(a0) * rad);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      // Zentrale Spindel
+      ctx.fillStyle = isPaper ? '#334155' : '#cbd5e1';
+      ctx.beginPath(); ctx.arc(0, 0, rCore, 0, Math.PI * 2); ctx.fill();
+      // Kreisförmige Lauflinie + Antrittskreis + Pfeil
+      var rWalk = rad * 0.64;
+      ctx.strokeStyle = strokeLine; ctx.lineWidth = 1.15;
+      ctx.beginPath(); ctx.arc(0, 0, rWalk, 0.15, Math.PI * 1.72); ctx.stroke();
+      ctx.fillStyle = strokeLine;
+      ctx.beginPath(); ctx.arc(Math.cos(0.15) * rWalk, Math.sin(0.15) * rWalk, Math.max(2.5, z * 0.055), 0, Math.PI * 2); ctx.fill();
+      var endA = Math.PI * 1.72;
+      drawArrowHead(Math.cos(endA) * rWalk, Math.sin(endA) * rWalk, endA + Math.PI * 0.5, Math.max(6, z * 0.14));
+
+    } else if (cfg.shape === 'straight') {
+      ctx.fillStyle = fillBg;
+      ctx.strokeStyle = strokeMain;
+      ctx.lineWidth = isSel ? 2.4 : 1.4;
+      ctx.fillRect(-fw * 0.5, -fd * 0.5, fw, fd);
+      ctx.strokeRect(-fw * 0.5, -fd * 0.5, fw, fd);
+
+      var nSt = cfg.steps;
+      var cutIdx = Math.floor(nSt * 0.60);
+      ctx.lineWidth = 0.9;
+      for (var s1 = 1; s1 < nSt; s1++) {
+        var sx1 = -fw * 0.5 + (s1 / nSt) * fw;
+        ctx.strokeStyle = strokeStep;
+        ctx.setLineDash(s1 > cutIdx ? [4, 3] : []);
+        ctx.beginPath(); ctx.moveTo(sx1, -fd * 0.5); ctx.lineTo(sx1, fd * 0.5); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      // DIN 1356 Schräge Schnitt-/Bruchlinie
+      var bx = -fw * 0.5 + (cutIdx / nSt) * fw;
+      ctx.strokeStyle = strokeMain; ctx.lineWidth = 1.25;
+      ctx.beginPath(); ctx.moveTo(bx - fw * 0.05, -fd * 0.54); ctx.lineTo(bx + fw * 0.05, fd * 0.54); ctx.stroke();
+      // Lauflinie + Antrittspunkt + Pfeil
+      ctx.strokeStyle = strokeLine; ctx.lineWidth = 1.15;
+      ctx.beginPath(); ctx.moveTo(-fw * 0.44, 0); ctx.lineTo(fw * 0.44, 0); ctx.stroke();
+      ctx.fillStyle = strokeLine;
+      ctx.beginPath(); ctx.arc(-fw * 0.44, 0, Math.max(2.5, z * 0.055), 0, Math.PI * 2); ctx.fill();
+      drawArrowHead(fw * 0.44, 0, 0, Math.max(6, z * 0.14));
+
+    } else if (cfg.shape === 'l') {
+      // L-Treppe 90°: Unterer Lauf oben (-Y) nach rechts zum Eckpodest, dann nach unten (+Y)
+      var legW = Math.min(fd * 0.44, fw * 0.38);
+      var xL = -fw * 0.5, xR = fw * 0.5, yT = -fd * 0.5, yB = fd * 0.5;
+      var xPad = xR - legW, yPad = yT + legW;
+
+      ctx.fillStyle = fillBg;
+      ctx.strokeStyle = strokeMain;
+      ctx.lineWidth = isSel ? 2.4 : 1.4;
+      ctx.beginPath();
+      ctx.moveTo(xL, yT); ctx.lineTo(xR, yT); ctx.lineTo(xR, yB);
+      ctx.lineTo(xPad, yB); ctx.lineTo(xPad, yPad); ctx.lineTo(xL, yPad);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Eckpodest leicht absetzen
+      ctx.fillStyle = fillLanding;
+      ctx.fillRect(xPad, yT, legW, legW);
+      ctx.strokeRect(xPad, yT, legW, legW);
+
+      var nHalfL = Math.max(4, Math.floor((cfg.steps - 1) / 2));
+      var nTopL = Math.max(4, cfg.steps - 1 - nHalfL);
+      ctx.strokeStyle = strokeStep; ctx.lineWidth = 0.9;
+      for (var i1 = 1; i1 <= nHalfL; i1++) {
+        var lx1 = xL + (i1 / nHalfL) * (xPad - xL);
+        ctx.beginPath(); ctx.moveTo(lx1, yT); ctx.lineTo(lx1, yPad); ctx.stroke();
+      }
+      ctx.setLineDash([4, 3]);
+      for (var i2 = 1; i2 <= nTopL; i2++) {
+        var ly2 = yPad + (i2 / nTopL) * (yB - yPad);
+        ctx.beginPath(); ctx.moveTo(xPad, ly2); ctx.lineTo(xR, ly2); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      // Lauflinie + Pfeil
+      var mid1Y = yT + legW * 0.5, mid2X = xPad + legW * 0.5;
+      ctx.strokeStyle = strokeLine; ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(xL + fw * 0.06, mid1Y); ctx.lineTo(mid2X, mid1Y); ctx.lineTo(mid2X, yB - fd * 0.06);
+      ctx.stroke();
+      ctx.fillStyle = strokeLine;
+      ctx.beginPath(); ctx.arc(xL + fw * 0.06, mid1Y, Math.max(2.5, z * 0.055), 0, Math.PI * 2); ctx.fill();
+      drawArrowHead(mid2X, yB - fd * 0.06, Math.PI * 0.5, Math.max(6, z * 0.14));
+
+    } else {
+      // U-Treppe 180° mit Zwischenpodest + Treppenauge + DIN-Bruchlinie
+      var padW = Math.min(fw * 0.34, Math.max(fw * 0.26, fd * 0.46));
+      var runW = fw - padW;
+      var eyeGap = Math.max(3, fd * 0.07);
+      var xL = -fw * 0.5, xPad = xL + runW;
+
+      ctx.fillStyle = fillBg;
+      ctx.strokeStyle = strokeMain;
+      ctx.lineWidth = isSel ? 2.4 : 1.4;
+      ctx.fillRect(xL, -fd * 0.5, fw, fd);
+      ctx.strokeRect(xL, -fd * 0.5, fw, fd);
+
+      // Podestfläche rechts
+      ctx.fillStyle = fillLanding;
+      ctx.fillRect(xPad, -fd * 0.5, padW, fd);
+      ctx.strokeRect(xPad, -fd * 0.5, padW, fd);
+
+      // Treppenauge (Mittelspalt)
+      ctx.fillStyle = isPaper ? '#e2e8f0' : 'rgba(15, 23, 42, 0.72)';
+      ctx.fillRect(xL, -eyeGap * 0.5, runW, eyeGap);
+      ctx.strokeStyle = strokeMain; ctx.lineWidth = 1.1;
+      ctx.strokeRect(xL, -eyeGap * 0.5, runW, eyeGap);
+
+      // Stufen beider Läufe (unterer Lauf durchgezogen, oberer Lauf jenseits Schnittlinie gestrichelt)
+      var nPerFlight = Math.max(4, Math.floor((cfg.steps - 1) / 2));
+      ctx.lineWidth = 0.9;
+      for (var stU = 1; stU <= nPerFlight; stU++) {
+        var sxU = xL + (stU / nPerFlight) * runW;
+        ctx.strokeStyle = strokeStep;
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(sxU, -fd * 0.5); ctx.lineTo(sxU, -eyeGap * 0.5); ctx.stroke();
+        ctx.setLineDash(stU <= Math.floor(nPerFlight * 0.65) ? [4, 3] : []);
+        ctx.beginPath(); ctx.moveTo(sxU, eyeGap * 0.5); ctx.lineTo(sxU, fd * 0.5); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // DIN 1356 Bruchlinie am oberen Lauf
+      var cutX = xL + runW * 0.65;
+      ctx.strokeStyle = strokeMain; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(cutX - fw * 0.04, eyeGap * 0.4); ctx.lineTo(cutX + fw * 0.04, fd * 0.54); ctx.stroke();
+
+      // Lauflinie + Antrittspunkt + Pfeil
+      var y1 = -fd * 0.26, y2 = fd * 0.26, xTurn = xPad + padW * 0.5;
+      ctx.strokeStyle = strokeLine; ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(xL + fw * 0.06, y1); ctx.lineTo(xTurn, y1);
+      ctx.lineTo(xTurn, y2); ctx.lineTo(xL + fw * 0.08, y2);
+      ctx.stroke();
+      ctx.fillStyle = strokeLine;
+      ctx.beginPath(); ctx.arc(xL + fw * 0.06, y1, Math.max(2.5, z * 0.055), 0, Math.PI * 2); ctx.fill();
+      drawArrowHead(xL + fw * 0.08, y2, Math.PI, Math.max(6, z * 0.14));
+    }
+
+    ctx.restore();
+
+    // Kompaktes DIN-18065-Maßlabel direkt unter der Treppe (wenn Zoom groß genug)
+    if (z >= 40) {
+      var din = calcStairDin18065(cfg, 2.65);
+      var lbl = din.n + ' Stg. · ' + din.s.toFixed(1).replace('.', ',') + '/' + din.a.toFixed(0) + ' cm';
+      ctx.save();
+      ctx.font = '700 8.5px sans-serif';
+      var tw = ctx.measureText(lbl).width + 8;
+      ctx.fillStyle = isPaper ? 'rgba(255,255,255,0.92)' : 'rgba(9,14,24,0.88)';
+      ctx.strokeStyle = isSel ? '#0284c7' : (isPaper ? '#64748b' : '#475569');
+      ctx.lineWidth = 0.8;
+      ctx.fillRect(-tw * 0.5, fd * 0.5 + 3, tw, 13);
+      ctx.strokeRect(-tw * 0.5, fd * 0.5 + 3, tw, 13);
+      ctx.fillStyle = isPaper ? '#0f172a' : '#e2e8f0';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(lbl, 0, fd * 0.5 + 9.5);
+      ctx.restore();
+    }
+  }
+
+  // 2. ULTRA-REALISTISCHE 3D-TREPPEN-GEOMETRIE (KEIN WEISSER KLOTZ MEHR — BEIDE LÄUFE, WANGEN, HOLZSTUFEN, GLAS & GELÄNDER!)
+  function buildStair3D(dev, wx, wz, fRot, wallH, batches) {
+    var cfg = normalizeStairConfig(dev);
+    var fw = cfg.fw, fd = cfg.fd, H = wallH;
+    var mSign = cfg.mirror ? -1 : 1;
+    var cR = Math.cos(fRot), sR = Math.sin(fRot);
+    var fr = [cR, 0, sR];
+    var fn = [-sR, 0, cR];
+    var fu = [0, 1, 0];
+
+    // Material-Palette
+    var matPal = {
+      oak_steel: { treadB: batches.bWood,  treadCol: [1.0, 0.96, 0.90], strB: batches.bMetal, strCol: [0.18, 0.21, 0.26], postCol: [0.76, 0.80, 0.86], railB: batches.bWood,  railCol: [0.95, 0.88, 0.78], useGlass: false, closedRiser: false },
+      glass_oak: { treadB: batches.bWood,  treadCol: [1.0, 0.97, 0.92], strB: batches.bMetal, strCol: [0.22, 0.25, 0.30], postCol: [0.80, 0.84, 0.90], railB: batches.bMetal, railCol: [0.82, 0.86, 0.90], useGlass: true,  closedRiser: false },
+      concrete:  { treadB: batches.bSolid, treadCol: [0.76, 0.79, 0.83], strB: batches.bSolid, strCol: [0.68, 0.71, 0.76], postCol: [0.78, 0.82, 0.88], railB: batches.bMetal, railCol: [0.82, 0.86, 0.90], useGlass: false, closedRiser: true  },
+      steel:     { treadB: batches.bMetal, treadCol: [0.30, 0.35, 0.42], strB: batches.bMetal, strCol: [0.52, 0.57, 0.64], postCol: [0.58, 0.63, 0.70], railB: batches.bMetal, railCol: [0.76, 0.80, 0.86], useGlass: false, closedRiser: false }
+    }[cfg.mat] || null;
+    if (!matPal) matPal = { treadB: batches.bWood, treadCol: [1, 0.96, 0.9], strB: batches.bMetal, strCol: [0.18, 0.21, 0.26], postCol: [0.78, 0.82, 0.88], railB: batches.bWood, railCol: [0.95, 0.88, 0.78], useGlass: false, closedRiser: false };
+
+    function toWorld(lx, ly, lz) {
+      var zl = lz * mSign;
+      return [wx + fr[0] * lx + fn[0] * zl, ly, wz + fr[2] * lx + fn[2] * zl];
+    }
+
+    function sBox(batch, lx, ly, lz, w, h, d, col) {
+      var pW = toWorld(lx, ly, lz);
+      pushOrientedBox(batch, null, pW[0], pW[1], pW[2], fr, fu, fn, w * 0.5, h * 0.5, d * 0.5, col);
+    }
+
+    // Schräger 3D-Balken zwischen zwei lokalen 3D-Punkten (für Treppenwangen, schräge Handläufe & Glasbrüstungen!)
+    function sBeam(batch, a, b, thickH, thickW, col) {
+      var wa = toWorld(a[0], a[1], a[2]);
+      var wb = toWorld(b[0], b[1], b[2]);
+      var dx = wb[0] - wa[0], dy = wb[1] - wa[1], dz = wb[2] - wa[2];
+      var len = Math.hypot(dx, dy, dz);
+      if (len < 0.02) return;
+      var tx = dx / len, ty = dy / len, tz = dz / len;
+      // Seitlicher Normalenvektor (waagerecht)
+      var hLen = Math.hypot(dx, dz) || 1;
+      var sideX = -dz / hLen, sideZ = dx / hLen;
+      var sVec = [sideX, 0, sideZ];
+      // Lokales Up senkrecht zu t und side
+      var uVec = [
+        ty * sVec[2] - tz * sVec[1],
+        tz * sVec[0] - tx * sVec[2],
+        tx * sVec[1] - ty * sVec[0]
+      ];
+      pushOrientedBox(batch, null,
+        (wa[0] + wb[0]) * 0.5, (wa[1] + wb[1]) * 0.5, (wa[2] + wb[2]) * 0.5,
+        [tx, ty, tz], uVec, sVec,
+        len * 0.5, thickH * 0.5, thickW * 0.5, col
+      );
+    }
+
+    // Geländer-Segment zwischen p1 und p2 (Pfosten + Handlauf + Mittelstangen oder Sicherheitsglas!)
+    function addRailingRun(p1, p2) {
+      var railH = 0.94;
+      var dist = Math.hypot(p2[0] - p1[0], p2[2] - p1[2]);
+      var nPosts = Math.max(2, Math.round(dist / 0.85) + 1);
+      for (var k = 0; k < nPosts; k++) {
+        var f = k / (nPosts - 1);
+        var px = p1[0] + (p2[0] - p1[0]) * f;
+        var py = p1[1] + (p2[1] - p1[1]) * f;
+        var pz = p1[2] + (p2[2] - p1[2]) * f;
+        var wPost = toWorld(px, py, pz);
+        pushCylinderY(batches.bMetal, wPost[0], py, py + railH, wPost[2], 0.017, 8, matPal.postCol);
+      }
+      // Oberer durchgehender Handlauf
+      sBeam(matPal.railB, [p1[0], p1[1] + railH, p1[2]], [p2[0], p2[1] + railH, p2[2]], 0.044, 0.048, matPal.railCol);
+      if (matPal.useGlass) {
+        // Transparente Verbundsicherheitsglas-Brüstung (VSG)
+        sBeam(batches.bGlass, [p1[0], p1[1] + railH * 0.50, p1[2]], [p2[0], p2[1] + railH * 0.50, p2[2]], railH * 0.72, 0.014, [0.62, 0.86, 0.99]);
+      } else {
+        // 3 edle horizontale Edelstahl-Mitläuferstangen
+        [0.28, 0.50, 0.72].forEach(function (hf) {
+          sBeam(batches.bMetal, [p1[0], p1[1] + railH * hf, p1[2]], [p2[0], p2[1] + railH * hf, p2[2]], 0.012, 0.012, matPal.postCol);
+        });
+      }
+    }
+
+    // Universeller Treppenlauf entlang beliebiger Richtung (dx, dz) von Startpunkt zu Endpunkt!
+    function addFlight(startX, startZ, endX, endZ, y0, y1, width, nSteps, railLeft, railRight) {
+      var dx = endX - startX, dz = endZ - startZ;
+      var runLen = Math.hypot(dx, dz);
+      if (runLen < 0.1 || nSteps < 1) return;
+      var ux = dx / runLen, uz = dz / runLen;
+      var sx = -uz, sz = ux; // Quervektor (rechts vom Lauf)
+      var stepH = (y1 - y0) / nSteps;
+      var stepD = runLen / nSteps;
+
+      // 1. Einzelne Trittstufen (+ Setzstufen bei Beton)
+      for (var i = 0; i < nSteps; i++) {
+        var frac = (i + 0.5) / nSteps;
+        var tx = startX + dx * frac;
+        var tz = startZ + dz * frac;
+        var topY = y0 + (i + 1) * stepH;
+        var treadThick = matPal.closedRiser ? 0.06 : 0.046;
+        // Trittstufe (leicht überstehende Treppennase)
+        var wT = toWorld(tx, topY - treadThick * 0.5, tz);
+        var tDir = [fr[0] * ux + fn[0] * (uz * mSign), 0, fr[2] * ux + fn[2] * (uz * mSign)];
+        var sDir = [fr[0] * sx + fn[0] * (sz * mSign), 0, fr[2] * sx + fn[2] * (sz * mSign)];
+        pushOrientedBox(matPal.treadB, null, wT[0], wT[1], wT[2], tDir, fu, sDir, (stepD + 0.03) * 0.5, treadThick * 0.5, width * 0.5, matPal.treadCol);
+        // Setzstufe bei Beton-Treppe
+        if (matPal.closedRiser) {
+          var rx = startX + dx * (i / nSteps);
+          var rz = startZ + dz * (i / nSteps);
+          var wR = toWorld(rx, topY - stepH * 0.5, rz);
+          pushOrientedBox(matPal.strB, null, wR[0], wR[1], wR[2], tDir, fu, sDir, 0.025, stepH * 0.5, width * 0.49, matPal.strCol);
+        }
+      }
+
+      // 2. Zwei schlanke schräge Tragwangen / Betonsoffit (offen darunter, KEIN weißer Block!)
+      if (matPal.closedRiser) {
+        sBeam(matPal.strB, [startX, y0 - 0.03, startZ], [endX, y1 - 0.14, endZ], 0.16, width * 0.96, matPal.strCol);
+      } else {
+        [-0.36, 0.36].forEach(function (off) {
+          var ox = sx * (width * off), oz = sz * (width * off);
+          sBeam(matPal.strB, [startX + ox, y0 + 0.02, startZ + oz], [endX + ox, y1 - 0.06, endZ + oz], 0.15, 0.045, matPal.strCol);
+        });
+      }
+
+      // 3. Schräge Geländer links/rechts vom Lauf
+      var halfRail = width * 0.47;
+      if (railLeft) {
+        addRailingRun(
+          [startX - sx * halfRail, y0 + stepH * 0.5, startZ - sz * halfRail],
+          [endX   - sx * halfRail, y1,               endZ   - sz * halfRail]
+        );
+      }
+      if (railRight) {
+        addRailingRun(
+          [startX + sx * halfRail, y0 + stepH * 0.5, startZ + sz * halfRail],
+          [endX   + sx * halfRail, y1,               endZ   + sz * halfRail]
+        );
+      }
+    }
+
+    var wantInner = (cfg.rail === 'both' || cfg.rail === 'inner');
+    var wantOuter = (cfg.rail === 'both' || cfg.rail === 'outer');
+
+    if (cfg.shape === 'spiral') {
+      // WENDELTREPPE: Zentrale Stahlspindel + radiale Stufen + spiralförmiges Geländer!
+      var radS = Math.min(fw, fd) * 0.5;
+      var wCore = toWorld(0, 0, 0);
+      pushCylinderY(batches.bMetal, wCore[0], 0, H + 0.05, wCore[2], 0.085, 16, matPal.strCol);
+      var prevRailPt = null;
+      for (var sp = 0; sp < cfg.steps; sp++) {
+        var aS = (sp / cfg.steps) * Math.PI * 2;
+        var yS = ((sp + 1) / cfg.steps) * H;
+        var midR = radS * 0.54;
+        var txS = Math.cos(aS) * midR, tzS = Math.sin(aS) * midR;
+        var wStep = toWorld(txS, yS - 0.024, tzS);
+        var rDir = [fr[0] * Math.cos(aS) + fn[0] * (Math.sin(aS) * mSign), 0, fr[2] * Math.cos(aS) + fn[2] * (Math.sin(aS) * mSign)];
+        var pDir = [-rDir[2], 0, rDir[0]];
+        var treadW = Math.max(0.24, (2 * Math.PI * midR) / cfg.steps + 0.05);
+        pushOrientedBox(matPal.treadB, null, wStep[0], wStep[1], wStep[2], rDir, fu, pDir, radS * 0.44, 0.024, treadW * 0.5, matPal.treadCol);
+        if (cfg.rail !== 'none') {
+          var rOuter = radS * 0.94;
+          var rx = Math.cos(aS) * rOuter, rz = Math.sin(aS) * rOuter;
+          var wP = toWorld(rx, yS, rz);
+          pushCylinderY(batches.bMetal, wP[0], yS, yS + 0.94, wP[2], 0.015, 8, matPal.postCol);
+          var curRailPt = [rx, yS + 0.94, rz];
+          if (prevRailPt) sBeam(matPal.railB, prevRailPt, curRailPt, 0.038, 0.042, matPal.railCol);
+          prevRailPt = curRailPt;
+        }
+      }
+
+    } else if (cfg.shape === 'straight') {
+      addFlight(-fw * 0.5, 0, fw * 0.5, 0, 0, H, fd, cfg.steps, wantOuter, wantInner);
+
+    } else if (cfg.shape === 'l') {
+      // L-Treppe 90°: Lauf 1 -> schwebendes Eckpodest auf H*0.5 -> Lauf 2 um 90° bis H
+      var legW = Math.min(fd * 0.44, fw * 0.38);
+      var xL = -fw * 0.5, xR = fw * 0.5, yT = -fd * 0.5, yB = fd * 0.5;
+      var xPad = xR - legW, yPad = yT + legW;
+      var midH = H * 0.5;
+      var n1 = Math.max(4, Math.floor((cfg.steps - 1) / 2));
+      var n2 = Math.max(4, cfg.steps - 1 - n1);
+
+      addFlight(xL, yT + legW * 0.5, xPad, yT + legW * 0.5, 0, midH, legW, n1, wantOuter, wantInner);
+      // Schlankes Eckpodest + 1 Stahlstütze in der Außenecke
+      sBox(matPal.strB, xPad + legW * 0.5, midH - 0.08, yT + legW * 0.5, legW, 0.14, legW, matPal.strCol);
+      sBox(matPal.treadB, xPad + legW * 0.5, midH - 0.005, yT + legW * 0.5, legW, 0.035, legW, matPal.treadCol);
+      var wColL = toWorld(xR - 0.08, 0, yT + 0.08);
+      pushCylinderY(batches.bMetal, wColL[0], 0, midH - 0.12, wColL[2], 0.04, 10, matPal.strCol);
+      if (wantOuter) {
+        addRailingRun([xPad, midH, yT + 0.04], [xR - 0.04, midH, yT + 0.04]);
+        addRailingRun([xR - 0.04, midH, yT + 0.04], [xR - 0.04, midH, yPad]);
+      }
+      addFlight(xPad + legW * 0.5, yPad, xPad + legW * 0.5, yB, midH, H, legW, n2, wantOuter, wantInner);
+
+    } else {
+      // U-TREPPE 180° MIT ZWISCHENPODEST: BEIDE LÄUFE BIS ZUR VOLLEN GESCHOSSHÖHE H!
+      var padW = Math.min(fw * 0.34, Math.max(fw * 0.26, fd * 0.46));
+      var runW = fw - padW;
+      var eyeGap = Math.max(0.08, fd * 0.08);
+      var flightW = (fd - eyeGap) * 0.5;
+      var xL = -fw * 0.5, xPad = xL + runW;
+      var zF1 = -(eyeGap * 0.5 + flightW * 0.5);
+      var zF2 =  (eyeGap * 0.5 + flightW * 0.5);
+      var midH = H * 0.5;
+      var n1U = Math.max(4, Math.floor((cfg.steps - 1) / 2));
+      var n2U = Math.max(4, cfg.steps - 1 - n1U);
+
+      // Lauf 1 (Unten -> Podest auf 50% Höhe)
+      addFlight(xL, zF1, xPad, zF1, 0, midH, flightW, n1U, wantOuter, wantInner);
+
+      // Schlankes schwebendes Zwischenpodest (15 cm Platte + Eichenbelag + 2 dezente Stahlstützen statt weißem Klotz!)
+      sBox(matPal.strB, xPad + padW * 0.5, midH - 0.085, 0, padW, 0.13, fd, matPal.strCol);
+      sBox(matPal.treadB, xPad + padW * 0.5, midH - 0.008, 0, padW, 0.036, fd, matPal.treadCol);
+      [-(fd * 0.44), fd * 0.44].forEach(function (czP) {
+        var wSup = toWorld(xL + fw - 0.08, 0, czP);
+        pushCylinderY(batches.bMetal, wSup[0], 0, midH - 0.14, wSup[2], 0.036, 10, matPal.strCol);
+      });
+      if (wantOuter) {
+        addRailingRun([xL + fw - 0.04, midH, -fd * 0.46], [xL + fw - 0.04, midH, fd * 0.46]);
+      }
+
+      // Lauf 2 (Podest -> Obergeschoss auf 100% Höhe H!)
+      addFlight(xPad, zF2, xL, zF2, midH, H, flightW, n2U, wantOuter, wantInner);
+    }
+  }
+
+  // 3. BEGEHBARE TREPPEN-PHYSIK IM 3D-RUNDGANG (HOCH- & RUNTERGEHEN + ETAGENWECHSEL!)
+  function getStairElevationAt(wx, wy, fl) {
+    var stairs = (fl.devices || []).filter(function (d) { return d.type === 'arch_stairs'; });
+    var bestH = null;
+    var H = fl.height || 2.65;
+    for (var i = 0; i < stairs.length; i++) {
+      var d = stairs[i];
+      var cfg = normalizeStairConfig(d);
+      var ang = -(d.rot || 0);
+      var dx = wx - d.x, dy = wy - d.y;
+      var lx = dx * Math.cos(ang) - dy * Math.sin(ang);
+      var ly = (dx * Math.sin(ang) + dy * Math.cos(ang)) * (cfg.mirror ? -1 : 1);
+      var hw = cfg.fw * 0.5, hd = cfg.fd * 0.5;
+      if (Math.abs(lx) > hw + 0.12 || Math.abs(ly) > hd + 0.12) continue;
+
+      var hVal = 0;
+      if (cfg.shape === 'straight') {
+        var tS = Math.max(0, Math.min(1, (lx + hw) / cfg.fw));
+        hVal = tS * H;
+      } else if (cfg.shape === 'spiral') {
+        if (Math.hypot(lx, ly) <= Math.min(hw, hd) + 0.1) {
+          var aSp = Math.atan2(ly, lx);
+          if (aSp < 0) aSp += Math.PI * 2;
+          hVal = (aSp / (Math.PI * 2)) * H;
+        } else continue;
+      } else if (cfg.shape === 'l') {
+        var legW = Math.min(cfg.fd * 0.44, cfg.fw * 0.38);
+        var xPad = hw - legW, yPad = -hd + legW;
+        if (lx >= xPad && ly <= yPad) {
+          hVal = H * 0.5;
+        } else if (ly <= yPad) {
+          var tL1 = Math.max(0, Math.min(1, (lx + hw) / Math.max(0.2, xPad + hw)));
+          hVal = tL1 * (H * 0.5);
+        } else if (lx >= xPad) {
+          var tL2 = Math.max(0, Math.min(1, (ly - yPad) / Math.max(0.2, hd - yPad)));
+          hVal = H * 0.5 + tL2 * (H * 0.5);
+        } else continue;
+      } else {
+        // U-Treppe 180°
+        var padW = Math.min(cfg.fw * 0.34, Math.max(cfg.fw * 0.26, cfg.fd * 0.46));
+        var runW = cfg.fw - padW;
+        var xPadU = -hw + runW;
+        if (lx >= xPadU) {
+          hVal = H * 0.5;
+        } else if (ly <= 0) {
+          var tU1 = Math.max(0, Math.min(1, (lx + hw) / Math.max(0.2, runW)));
+          hVal = tU1 * (H * 0.5);
+        } else {
+          var tU2 = Math.max(0, Math.min(1, (xPadU - lx) / Math.max(0.2, runW)));
+          hVal = H * 0.5 + tU2 * (H * 0.5);
+        }
+      }
+      if (bestH === null || hVal > bestH) bestH = hVal;
+    }
+    return bestH;
+  }
+
+  function updateWalkStairPhysics() {
+    var p = getProj();
+    var fl = getActiveFloor(p);
+    var stH = getStairElevationAt(walk.x, walk.y, fl);
+    var targetZ = (stH !== null) ? Math.min(stH, 2.25) : 0.0;
+    walk.z = (walk.z || 0) + (targetZ - (walk.z || 0)) * 0.22;
+    if (Math.abs(walk.z) < 0.005) walk.z = 0;
+
+    var banner = document.getElementById('walkStairBanner');
+    if (!banner) return;
+    if (stH !== null) {
+      var curIdx = p.floors.findIndex(function (f) { return f.id === fl.id; });
+      var upFl = (curIdx >= 0 && curIdx < p.floors.length - 1) ? p.floors[curIdx + 1] : null;
+      var dnFl = (curIdx > 0) ? p.floors[curIdx - 1] : null;
+      var infoEl = document.getElementById('walkStairInfo');
+      var bUp = document.getElementById('btnWalkFloorUp');
+      var bDn = document.getElementById('btnWalkFloorDown');
+      if (infoEl) infoEl.textContent = '🪜 ' + fl.name + ' • Treppe h = ' + stH.toFixed(2).replace('.', ',') + ' m';
+      if (bUp) {
+        bUp.style.display = upFl ? 'inline-flex' : 'none';
+        if (upFl) bUp.textContent = '⬆️ Hoch ins ' + upFl.name;
+      }
+      if (bDn) {
+        bDn.style.display = dnFl ? 'inline-flex' : 'none';
+        if (dnFl) bDn.textContent = '⬇️ Runter ins ' + dnFl.name;
+      }
+      banner.classList.add('show');
+    } else {
+      banner.classList.remove('show');
+    }
+  }
+
+  // 4. UI-VERKNÜPFUNG FÜR TREPPEN-LEISTE, QUICK-BAR, INSPEKTOR & RUNDGANG-ETAGENWECHSEL
+  (function initV36StairUI() {
+    var fSh = document.getElementById('stairFloatShapeSel');
+    var fMt = document.getElementById('stairFloatMatSel');
+    var fRl = document.getElementById('stairFloatRailSel');
+    var fMr = document.getElementById('btnStairFloatMirror');
+
+    if (fSh) fSh.onchange = function () { activeStairShape = fSh.value; hudStatus.textContent = 'Treppenform: ' + fSh.options[fSh.selectedIndex].text; };
+    if (fMt) fMt.onchange = function () { activeStairMat = fMt.value; };
+    if (fRl) fRl.onchange = function () { activeStairRail = fRl.value; };
+    if (fMr) fMr.onclick = function () {
+      activeStairMirror = !activeStairMirror;
+      fMr.classList.toggle('active', activeStairMirror);
+      hudStatus.textContent = activeStairMirror ? 'Treppe: Gespiegelt (Rechtslaufend)' : 'Treppe: Standard (Linkslaufend)';
+    };
+
+    // Quick-Bar Direkt-Schalter für markierte Treppe
+    var qSh = document.getElementById('btnQuickStairShape');
+    var qMt = document.getElementById('btnQuickStairMat');
+    var qMr = document.getElementById('btnQuickStairMirror');
+    if (qSh) qSh.onchange = function () {
+      var p = getProj(), d = p.devices[selectedDevIdx];
+      if (!d || d.type !== 'arch_stairs') return;
+      pushUndo();
+      d.stairShape = qSh.value;
+      var defSz = getDefaultStairSize(d.stairShape);
+      d.fw = defSz.fw; d.fd = defSz.fd;
+      saveState(); sceneDirty = true; updateHeaderAndStats(); showQuickBar(selectedDevIdx);
+      hudStatus.textContent = '🪜 Treppenform geändert (' + defSz.fw.toFixed(1).replace('.', ',') + ' × ' + defSz.fd.toFixed(1).replace('.', ',') + ' m)';
+    };
+    if (qMt) qMt.onchange = function () {
+      var p = getProj(), d = p.devices[selectedDevIdx];
+      if (!d || d.type !== 'arch_stairs') return;
+      pushUndo(); d.stairMat = qMt.value;
+      saveState(); sceneDirty = true; showQuickBar(selectedDevIdx);
+      hudStatus.textContent = '🪜 Treppen-Material aktualisiert';
+    };
+    if (qMr) qMr.onclick = function () {
+      var p = getProj(), d = p.devices[selectedDevIdx];
+      if (!d || d.type !== 'arch_stairs') return;
+      pushUndo(); d.stairMirror = !d.stairMirror;
+      saveState(); sceneDirty = true; showQuickBar(selectedDevIdx);
+      hudStatus.textContent = '🪜 Treppen-Laufrichtung gespiegelt';
+    };
+
+    // Live DIN-18065-Berechnung im Inspektor
+    ['inspStairShape', 'inspStairW', 'inspStairD', 'inspStairSteps'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('change', function () {
+        if (id === 'inspStairShape') {
+          var ds = getDefaultStairSize(el.value);
+          document.getElementById('inspStairW').value = ds.fw.toFixed(2);
+          document.getElementById('inspStairD').value = ds.fd.toFixed(2);
+        }
+        updateStairDinPreview();
+      });
+      el.addEventListener('input', updateStairDinPreview);
+    });
+
+    // Rundgang: Etagenwechsel direkt auf der Treppe!
+    var bUp = document.getElementById('btnWalkFloorUp');
+    var bDn = document.getElementById('btnWalkFloorDown');
+    function switchWalkFloor(dir) {
+      var p = getProj();
+      var fl = getActiveFloor(p);
+      var idx = p.floors.findIndex(function (f) { return f.id === fl.id; });
+      var targetFl = p.floors[idx + dir];
+      if (!targetFl) return;
+      p.activeFloorId = targetFl.id;
+      ensureFloors(p);
+      walk.z = 0;
+      sceneDirty = true;
+      renderFloorBar();
+      updateHeaderAndStats();
+      hudStatus.textContent = '🪜 Etagenwechsel über Treppe → ' + targetFl.name;
+    }
+    if (bUp) bUp.onclick = function () { switchWalkFloor(1); };
+    if (bDn) bDn.onclick = function () { switchWalkFloor(-1); };
   })();
 
   document.body.classList.add('view-2d');
