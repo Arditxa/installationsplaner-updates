@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Installationsplaner Pro v3.4.0 – PC Desktop Edition</title>
+  <title>Installationsplaner Pro v3.5.0 – PC Desktop Edition</title>
   <style>
     :root {
       --bg: #070c14;
@@ -5012,6 +5012,7 @@
           <option value="cables">Nur Leitungen</option>
           <option value="trays">Nur Trassen / Kanäle</option>
           <option value="walls">Nur Wände / Türen / Fenster</option>
+          <option value="rooms">Nur Räume (Fläche / Name)</option>
         </select>
         <button type="button" id="btnEraseAllCables" class="danger" style="padding:4px 8px; font-size:11px;" title="Alle Leitungen auf dieser Etage entfernen">⚡ Alle Leitungen</button>
       </div>
@@ -5178,9 +5179,12 @@
         <span class="room-tech-num">+ <input type="number" id="inpRoomRaisedH" step="0.05" min="0.08" max="0.60" value="0.20" /> m</span>
       </div>
     </div>
-    <div class="modal-actions">
-      <button type="button" id="btnRoomCancel">Abbrechen</button>
-      <button type="button" id="btnRoomSave" class="primary">✓ Raum speichern</button>
+    <div class="modal-actions" style="justify-content:space-between;">
+      <button type="button" id="btnRoomDelete" class="danger" style="display:none;">🗑️ Raum löschen</button>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button type="button" id="btnRoomCancel">Abbrechen</button>
+        <button type="button" id="btnRoomSave" class="primary">✓ Raum speichern</button>
+      </div>
     </div>
   </div>
 </div>
@@ -6334,6 +6338,7 @@
   <button type="button" class="cad-ctx-btn danger-ctx" id="ctxDelete"><span>🗑️ Löschen</span><kbd>Entf</kbd></button>
   <div style="height:1px; background:rgba(148,163,184,0.14); margin:3px 4px;"></div>
   <button type="button" class="cad-ctx-btn" id="ctxEditRoom"><span>🏗️ Raum / Zwischendecke / Doppelboden</span><kbd>E</kbd></button>
+  <button type="button" class="cad-ctx-btn danger-ctx" id="ctxDeleteRoom"><span>🗑️ Raum hier löschen</span><kbd></kbd></button>
   <button type="button" class="cad-ctx-btn" id="ctxFit"><span>🎯 Plan zentrieren</span><kbd>F</kbd></button>
   <button type="button" class="cad-ctx-btn" id="ctxPlanCheck"><span>🩺 Plan-Qualitätscheck</span><kbd>Q</kbd></button>
 </div>
@@ -6370,7 +6375,7 @@
 
 <div class="v30-debug-banner" id="v30DebugBanner" role="region" aria-label="Debug-Konsole">
   <div class="v30-debug-head">
-    <span>🐞 Debug-Konsole (v3.4.0)</span>
+    <span>🐞 Debug-Konsole (v3.5.0)</span>
     <span id="v30DebugMeta" style="font-weight:600; color:#fca5a5;"></span>
   </div>
   <pre id="v30DebugLog" style="white-space:pre-wrap; word-break:break-word;"></pre>
@@ -7721,11 +7726,15 @@
   var glReady = false;
   var activeLightPositions = [];
 
+  var glAnisoExt = null;
+  var glMaxAniso = 1;
   function initWebGL() {
     try {
-      gl = canvas3d.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: false }) ||
+      gl = canvas3d.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }) ||
            canvas3d.getContext('experimental-webgl', { antialias: true, alpha: false });
       if (!gl) return false;
+      glAnisoExt = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('MOZ_EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+      if (glAnisoExt) glMaxAniso = Math.min(16, gl.getParameter(glAnisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 4);
     } catch (e) { return false; }
 
     var vsSrc = [
@@ -7748,7 +7757,7 @@
     ].join('\n');
 
     var fsSrc = [
-      'precision mediump float;',
+      'precision highp float;',
       'uniform sampler2D uTex;',
       'uniform float uUseTex;',
       'uniform float uAlpha;',
@@ -7762,51 +7771,66 @@
       'varying vec2 vUV;',
       'varying vec3 vCol;',
       'varying vec3 vWorldPos;',
+      'vec3 acesFilm(vec3 x) {',
+      '  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);',
+      '}',
       'void main() {',
       '  vec3 N = normalize(vNorm);',
-      '  vec3 V = normalize(uCamPos - vWorldPos);',
-      '  // Sonnen- & Himmelslicht (Tag vs. Abendstimmung)',
-      '  vec3 L1 = normalize(vec3(0.42, 0.86, 0.36));',
-      '  vec3 L2 = normalize(vec3(-0.55, 0.42, -0.52));',
+      '  vec3 toCam = uCamPos - vWorldPos;',
+      '  float camDist = length(toCam);',
+      '  vec3 V = toCam / max(camDist, 0.001);',
+      '  float ndv = max(dot(N, V), 0.0);',
+      '  // 1. Realistisches 3-Punkt-Architekturlicht (Sonne + Himmels-Hemisphäre + Boden-Bounce)',
+      '  vec3 L1 = normalize(vec3(0.46, 0.84, 0.32));',
+      '  vec3 L2 = normalize(vec3(-0.60, 0.45, -0.48));',
       '  float d1 = max(dot(N, L1), 0.0);',
       '  float d2 = max(dot(N, L2), 0.0);',
-      '  float dayAmb = mix(0.56, 0.24, uEvening);',
-      '  float daySun = mix(0.42, 0.14, uEvening);',
-      '  float hemi = dayAmb + 0.08 * N.y;',
-      '  vec3 lightCol = vec3(1.0, 0.99, 0.96) * (hemi + d1 * daySun) + vec3(0.75, 0.85, 1.0) * (d2 * mix(0.22, 0.12, uEvening));',
-      '  // Warmes Innenlicht aus realen Deckenleuchten',
+      '  vec3 skyCol = mix(vec3(0.68, 0.80, 0.96), vec3(0.14, 0.22, 0.38), uEvening);',
+      '  vec3 gndCol = mix(vec3(0.38, 0.34, 0.29), vec3(0.10, 0.09, 0.12), uEvening);',
+      '  vec3 hemiCol = mix(gndCol, skyCol, N.y * 0.5 + 0.5) * mix(0.64, 0.28, uEvening);',
+      '  vec3 sunCol = vec3(1.0, 0.96, 0.89) * (d1 * mix(0.62, 0.14, uEvening));',
+      '  vec3 fillCol = vec3(0.76, 0.86, 1.0) * (d2 * mix(0.24, 0.11, uEvening));',
+      '  vec3 lightCol = hemiCol + sunCol + fillCol;',
+      '  // 2. Physikalische Innenbeleuchtung (bis zu 6 echte Deckenleuchten + Glanzlichter)',
       '  vec3 pointGlow = vec3(0.0);',
       '  vec3 specAcc = vec3(0.0);',
+      '  float fresnel = pow(1.0 - ndv, 4.0);',
+      '  float specMask = clamp(uSpecPow / 48.0, 0.0, 1.0);',
       '  for (int i = 0; i < 6; i++) {',
       '    if (i >= uLightCount) break;',
       '    vec3 toL = uLights[i] - vWorldPos;',
       '    float dist = length(toL);',
       '    vec3 lDir = toL / max(dist, 0.05);',
-      '    float att = 1.0 / (1.0 + 0.18 * dist * dist);',
-      '    float ndl = max(dot(N, lDir), 0.18);',
-      '    float pStr = mix(0.45, 1.05, uEvening);',
-      '    pointGlow += vec3(1.0, 0.91, 0.72) * (ndl * att * pStr);',
+      '    float att = 1.0 / (1.0 + 0.14 * dist * dist);',
+      '    float ndl = max(dot(N, lDir), 0.12);',
+      '    float pStr = mix(0.42, 1.18, uEvening);',
+      '    pointGlow += vec3(1.0, 0.90, 0.72) * (ndl * att * pStr);',
       '    if (uSpecPow > 1.0) {',
       '      vec3 H = normalize(lDir + V);',
       '      float sp = pow(max(dot(N, H), 0.0), uSpecPow);',
-      '      specAcc += vec3(1.0, 0.96, 0.88) * (sp * att * 0.45);',
+      '      specAcc += vec3(1.0, 0.95, 0.86) * (sp * att * (0.35 + 0.45 * specMask));',
       '    }',
       '  }',
+      '  // Sonnen-Spekular + Fresnel-Umgebungsreflexion (Metall, Glas, Fliesen, Kunststoffe)',
       '  if (uSpecPow > 1.0) {',
       '    vec3 Hsun = normalize(L1 + V);',
-      '    specAcc += vec3(0.95, 0.98, 1.0) * pow(max(dot(N, Hsun), 0.0), uSpecPow) * mix(0.32, 0.10, uEvening);',
+      '    specAcc += vec3(1.0, 0.98, 0.94) * pow(max(dot(N, Hsun), 0.0), uSpecPow) * mix(0.42, 0.12, uEvening);',
+      '    specAcc += skyCol * (fresnel * specMask * mix(0.32, 0.18, uEvening));',
       '  }',
       '  vec4 texCol = uUseTex > 0.5 ? texture2D(uTex, vUV) : vec4(1.0);',
       '  vec3 base = texCol.rgb * vCol;',
-      '  // Sanfte Kontakt-AO an Boden- und Deckenkanten',
+      '  // 3. Realistische Kontakt-AO an Sockelleisten, Deckenkanten & Fugen',
       '  float localY = mod(max(vWorldPos.y, 0.0), 2.95);',
-      '  float aoBot = 0.86 + 0.14 * clamp(localY / 0.35, 0.0, 1.0);',
-      '  float aoTop = 0.90 + 0.10 * clamp((2.65 - localY) / 0.30, 0.0, 1.0);',
-      '  float ao = mix(aoBot * aoTop, 1.0, clamp(uEmissive, 0.0, 1.0));',
-      '  vec3 col = base * (lightCol + pointGlow + vec3(uEmissive)) * ao + specAcc;',
-      '  // ACES-ähnliches weiches Tone-Mapping',
-      '  col = col / (col + vec3(0.55)) * 1.48;',
-      '  gl_FragColor = vec4(clamp(col, 0.0, 1.0), texCol.a * uAlpha);',
+      '  float aoBot = 0.80 + 0.20 * smoothstep(0.0, 0.34, localY);',
+      '  float aoTop = 0.86 + 0.14 * smoothstep(0.0, 0.32, max(0.0, 2.65 - localY));',
+      '  float ao = mix(aoBot * aoTop, 1.0, clamp(uEmissive * 1.4, 0.0, 1.0));',
+      '  vec3 hdr = base * (lightCol + pointGlow + vec3(uEmissive * 1.15)) * ao + specAcc;',
+      '  // 4. Filmic ACES Tone-Mapping + dezente atmosphärische Tiefenschärfe',
+      '  vec3 col = acesFilm(hdr * 0.92);',
+      '  vec3 fogCol = mix(vec3(0.11, 0.17, 0.27), vec3(0.03, 0.05, 0.10), uEvening);',
+      '  float fogF = smoothstep(22.0, 62.0, camDist);',
+      '  col = mix(col, fogCol, fogF * 0.65);',
+      '  gl_FragColor = vec4(col, texCol.a * uAlpha);',
       '}'
     ].join('\n');
 
@@ -7859,6 +7883,9 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    if (glAnisoExt && glMaxAniso > 1) {
+      gl.texParameterf(gl.TEXTURE_2D, glAnisoExt.TEXTURE_MAX_ANISOTROPY_EXT, glMaxAniso);
+    }
     gl.generateMipmap(gl.TEXTURE_2D);
     return tex;
   }
@@ -7872,77 +7899,118 @@
   }
 
   function buildAllTextures() {
-    // 1. Eichenparkett (fein gemasert)
-    glTextures.wood = makeTextureFromCanvas(createTexCanvas(256, function (g, s) {
-      g.fillStyle = '#8b613c'; g.fillRect(0, 0, s, s);
-      var rows = 4, rh = s / rows;
+    // 1. Ultra-HD Eichenparkett (512x512, echte Landhausdielen mit Maserung, Fasen & Astlöchern)
+    glTextures.wood = makeTextureFromCanvas(createTexCanvas(512, function (g, s) {
+      g.fillStyle = '#8d643f'; g.fillRect(0, 0, s, s);
+      var rows = 6, rh = s / rows;
+      var tones = ['#a67b52', '#956b45', '#9f734a', '#8c633e', '#ab8157', '#906741'];
       for (var r = 0; r < rows; r++) {
-        g.fillStyle = ['#9c7046', '#8a603b', '#936840', '#815835'][r % 4];
-        g.fillRect(0, r * rh, s, rh - 2);
-        g.strokeStyle = 'rgba(55, 30, 10, 0.16)'; g.lineWidth = 1.4;
-        for (var k = 0; k < 7; k++) {
-          g.beginPath();
-          g.moveTo(0, r * rh + 5 + k * 8);
-          g.bezierCurveTo(s * 0.35, r * rh + 2 + k * 8, s * 0.65, r * rh + 9 + k * 8, s, r * rh + 5 + k * 8);
+        var y0 = r * rh;
+        var gr = g.createLinearGradient(0, y0, 0, y0 + rh);
+        gr.addColorStop(0, tones[r % tones.length]);
+        gr.addColorStop(0.5, tones[(r + 2) % tones.length]);
+        gr.addColorStop(1, '#7a5433');
+        g.fillStyle = gr; g.fillRect(0, y0, s, rh - 2.5);
+        // Feine Holzmaserung + Jahrring-Wellen
+        for (var k = 0; k < 14; k++) {
+          g.strokeStyle = (k % 2 === 0) ? 'rgba(58, 32, 12, 0.14)' : 'rgba(255, 228, 196, 0.08)';
+          g.lineWidth = 1.2 + (k % 3) * 0.5;
+          var ky = y0 + 4 + (k / 14) * (rh - 8);
+          g.beginPath(); g.moveTo(0, ky);
+          g.bezierCurveTo(s * 0.30, ky + Math.sin(r + k) * 4, s * 0.68, ky - Math.cos(r + k) * 4, s, ky);
           g.stroke();
         }
-        g.fillStyle = '#573a1f'; g.fillRect(0, (r + 1) * rh - 2, s, 2);
-        g.fillRect((r % 2 === 0) ? 105 : 200, r * rh, 2, rh);
+        // Dezenter Holz-Ast
+        var kx = ((r * 173 + 90) % (s - 60)) + 30, ky2 = y0 + rh * 0.48;
+        g.fillStyle = 'rgba(65, 38, 18, 0.24)';
+        g.beginPath(); g.ellipse(kx, ky2, 11, 4.5, 0.08, 0, Math.PI * 2); g.fill();
+        // Dielen-Fase & Querstoß
+        g.fillStyle = 'rgba(255,240,220,0.16)'; g.fillRect(0, y0 + 1, s, 1.5);
+        g.fillStyle = '#4a2f18'; g.fillRect(0, y0 + rh - 2.5, s, 2.5);
+        var jx = [140, 340, 220, 420, 95, 290][r % 6];
+        g.fillRect(jx, y0, 2.5, rh);
       }
     }), true);
 
-    // 2. Feinsteinzeug-Fliesen
-    glTextures.tile = makeTextureFromCanvas(createTexCanvas(256, function (g, s) {
-      g.fillStyle = '#cfd8e3'; g.fillRect(0, 0, s, s);
+    // 2. Ultra-HD Feinsteinzeug-Architekturfliesen (512x512 mit leichter Marmorierung & Fasen)
+    glTextures.tile = makeTextureFromCanvas(createTexCanvas(512, function (g, s) {
+      g.fillStyle = '#cfd7e2'; g.fillRect(0, 0, s, s);
       var n = 2, ts = s / n;
       for (var ix = 0; ix < n; ix++) {
         for (var iy = 0; iy < n; iy++) {
-          g.fillStyle = (ix + iy) % 2 === 0 ? '#c3cdd9' : '#cbd4df';
-          g.fillRect(ix * ts + 3, iy * ts + 3, ts - 6, ts - 6);
-          g.strokeStyle = 'rgba(255,255,255,0.28)'; g.strokeRect(ix * ts + 6, iy * ts + 6, ts - 12, ts - 12);
+          var tx = ix * ts, ty = iy * ts;
+          var gr = g.createLinearGradient(tx, ty, tx + ts, ty + ts);
+          gr.addColorStop(0, (ix + iy) % 2 === 0 ? '#dce3ec' : '#d5dde7');
+          gr.addColorStop(1, (ix + iy) % 2 === 0 ? '#c6d0dc' : '#cbd5e1');
+          g.fillStyle = gr; g.fillRect(tx + 4, ty + 4, ts - 8, ts - 8);
+          // Mineralische Steinadern
+          g.strokeStyle = 'rgba(100, 116, 139, 0.09)'; g.lineWidth = 2.2;
+          for (var v = 0; v < 5; v++) {
+            g.beginPath();
+            g.moveTo(tx + 12, ty + 35 + v * 46);
+            g.bezierCurveTo(tx + ts * 0.4, ty + 18 + v * 42, tx + ts * 0.7, ty + 62 + v * 40, tx + ts - 12, ty + 32 + v * 44);
+            g.stroke();
+          }
+          // Lichtkante (Fase)
+          g.strokeStyle = 'rgba(255,255,255,0.42)'; g.lineWidth = 2;
+          g.strokeRect(tx + 6, ty + 6, ts - 12, ts - 12);
         }
       }
-      g.strokeStyle = '#64748b'; g.lineWidth = 4; g.strokeRect(0, 0, s, s);
+      g.strokeStyle = '#64748b'; g.lineWidth = 6; g.strokeRect(0, 0, s, s);
       g.beginPath(); g.moveTo(ts, 0); g.lineTo(ts, s); g.moveTo(0, ts); g.lineTo(s, ts); g.stroke();
     }), true);
 
-    // 3. Raufaser-Wandputz (fein strukturiert)
-    glTextures.plaster = makeTextureFromCanvas(createTexCanvas(256, function (g, s) {
-      g.fillStyle = '#f2efe9'; g.fillRect(0, 0, s, s);
-      for (var i = 0; i < 1600; i++) {
-        var x = (i * 73 + (i % 7) * 11) % s, y = (i * 137 + (i % 5) * 19) % s;
-        g.fillStyle = i % 2 === 0 ? 'rgba(170,165,155,0.18)' : 'rgba(255,255,255,0.36)';
+    // 3. Ultra-HD Mineralputz / Wandputz (512x512)
+    glTextures.plaster = makeTextureFromCanvas(createTexCanvas(512, function (g, s) {
+      g.fillStyle = '#f4f2ed'; g.fillRect(0, 0, s, s);
+      for (var i = 0; i < 6500; i++) {
+        var x = (i * 107 + (i % 13) * 17) % s, y = (i * 211 + (i % 11) * 23) % s;
+        g.fillStyle = i % 3 === 0 ? 'rgba(155,150,142,0.12)' : 'rgba(255,255,255,0.34)';
         g.fillRect(x, y, 2, 2);
       }
     }), true);
 
-    // 3b. Architektur-Außenpflaster / Betonplatten
-    glTextures.paving = makeTextureFromCanvas(createTexCanvas(256, function (g, s) {
-      g.fillStyle = '#1d2633'; g.fillRect(0, 0, s, s);
+    // 3b. Architektur-Außenpflaster / Schiefer-Platten (512x512)
+    glTextures.paving = makeTextureFromCanvas(createTexCanvas(512, function (g, s) {
+      g.fillStyle = '#1b2432'; g.fillRect(0, 0, s, s);
       var n = 4, ts = s / n;
       for (var ix = 0; ix < n; ix++) {
         for (var iy = 0; iy < n; iy++) {
-          g.fillStyle = (ix + iy) % 2 === 0 ? '#232e3d' : '#1f2937';
-          g.fillRect(ix * ts + 2, iy * ts + 2, ts - 4, ts - 4);
+          var gr = g.createLinearGradient(ix * ts, iy * ts, (ix + 1) * ts, (iy + 1) * ts);
+          gr.addColorStop(0, (ix + iy) % 2 === 0 ? '#273345' : '#222d3d');
+          gr.addColorStop(1, '#1c2533');
+          g.fillStyle = gr; g.fillRect(ix * ts + 3, iy * ts + 3, ts - 6, ts - 6);
+          g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 1.5;
+          g.strokeRect(ix * ts + 4, iy * ts + 4, ts - 8, ts - 8);
         }
       }
-      g.strokeStyle = '#111827'; g.lineWidth = 2;
+      g.strokeStyle = '#0e1520'; g.lineWidth = 4;
       for (var k = 0; k <= n; k++) {
         g.beginPath(); g.moveTo(k * ts, 0); g.lineTo(k * ts, s); g.moveTo(0, k * ts); g.lineTo(s, k * ts); g.stroke();
       }
     }), true);
 
-    // 3c. Hochwertige Holztür-Textur (Eiche mit Kassette & Schattenkante)
-    glTextures.door = makeTextureFromCanvas(createTexCanvas(256, function (g, s) {
+    // 3c. Hochwertige Eichentür mit profilierten Kassetten (512x512)
+    glTextures.door = makeTextureFromCanvas(createTexCanvas(512, function (g, s) {
       var gr = g.createLinearGradient(0, 0, s, 0);
-      gr.addColorStop(0, '#a67b51'); gr.addColorStop(0.5, '#b6895c'); gr.addColorStop(1, '#986e46');
+      gr.addColorStop(0, '#a67b51'); gr.addColorStop(0.5, '#ba8e62'); gr.addColorStop(1, '#946a42');
       g.fillStyle = gr; g.fillRect(0, 0, s, s);
-      g.strokeStyle = 'rgba(65, 38, 16, 0.25)'; g.lineWidth = 2;
-      for (var x = 8; x < s; x += 12) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 2, s); g.stroke(); }
-      g.strokeStyle = '#73502f'; g.lineWidth = 8; g.strokeRect(18, 22, s - 36, s * 0.42);
-      g.strokeRect(18, s * 0.54, s - 36, s * 0.38);
-      g.strokeStyle = 'rgba(255,245,230,0.22)'; g.lineWidth = 3;
-      g.strokeRect(23, 27, s - 46, s * 0.42 - 10); g.strokeRect(23, s * 0.54 + 5, s - 46, s * 0.38 - 10);
+      g.strokeStyle = 'rgba(65, 38, 16, 0.22)'; g.lineWidth = 2;
+      for (var x = 8; x < s; x += 14) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 3, s); g.stroke(); }
+      g.strokeStyle = '#6b492a'; g.lineWidth = 12; g.strokeRect(36, 40, s - 72, s * 0.42);
+      g.strokeRect(36, s * 0.54, s - 72, s * 0.38);
+      g.strokeStyle = 'rgba(255,245,230,0.28)'; g.lineWidth = 5;
+      g.strokeRect(45, 49, s - 90, s * 0.42 - 18); g.strokeRect(45, s * 0.54 + 9, s - 90, s * 0.38 - 18);
+    }), false);
+
+    // 3d. Weicher Kontakt-Schatten für Möbel, Schränke & Bodenbauteile (256x256)
+    glTextures.shadow = makeTextureFromCanvas(createTexCanvas(256, function (g, s) {
+      g.clearRect(0, 0, s, s);
+      var gr = g.createRadialGradient(s * 0.5, s * 0.5, s * 0.12, s * 0.5, s * 0.5, s * 0.5);
+      gr.addColorStop(0, 'rgba(5, 10, 18, 0.52)');
+      gr.addColorStop(0.65, 'rgba(5, 10, 18, 0.24)');
+      gr.addColorStop(1, 'rgba(5, 10, 18, 0.0)');
+      g.fillStyle = gr; g.fillRect(0, 0, s, s);
     }), false);
 
     // 4. Schuko-Topf Helper
@@ -8309,6 +8377,59 @@
     }
   }
 
+  // Beliebig ausgerichteter 3D-Zylinder / Kegelstumpf (für Dimmerknöpfe, CEE-Stecker, Kamera-Objektive, LNB, Leuchten)
+  function pushCylinderAxis(batch, cx, cy, cz, uVec, vVec, axisVec, len, r0, r1, segs, col) {
+    var halfL = len * 0.5;
+    var pBotC = [cx - axisVec[0] * halfL, cy - axisVec[1] * halfL, cz - axisVec[2] * halfL];
+    var pTopC = [cx + axisVec[0] * halfL, cy + axisVec[1] * halfL, cz + axisVec[2] * halfL];
+    for (var i = 0; i < segs; i++) {
+      var a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+      var c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+      var d0 = [uVec[0] * c0 + vVec[0] * s0, uVec[1] * c0 + vVec[1] * s0, uVec[2] * c0 + vVec[2] * s0];
+      var d1 = [uVec[0] * c1 + vVec[0] * s1, uVec[1] * c1 + vVec[1] * s1, uVec[2] * c1 + vVec[2] * s1];
+      var nS = [(d0[0] + d1[0]) * 0.5, (d0[1] + d1[1]) * 0.5, (d0[2] + d1[2]) * 0.5];
+      var p00 = [pBotC[0] + d0[0] * r0, pBotC[1] + d0[1] * r0, pBotC[2] + d0[2] * r0];
+      var p10 = [pBotC[0] + d1[0] * r0, pBotC[1] + d1[1] * r0, pBotC[2] + d1[2] * r0];
+      var p11 = [pTopC[0] + d1[0] * r1, pTopC[1] + d1[1] * r1, pTopC[2] + d1[2] * r1];
+      var p01 = [pTopC[0] + d0[0] * r1, pTopC[1] + d0[1] * r1, pTopC[2] + d0[2] * r1];
+      pushQuad(batch, p00, p10, p11, p01, nS, [0, 0], [1, 0], [1, 1], [0, 1], col);
+      if (r1 > 0.001) pushTri(batch, pTopC, p01, p11, axisVec, [0.5, 0.5], [0, 0], [1, 0], col);
+      if (r0 > 0.001) pushTri(batch, pBotC, p10, p00, [-axisVec[0], -axisVec[1], -axisVec[2]], [0.5, 0.5], [1, 0], [0, 0], col);
+    }
+  }
+
+  // Echte runde 3D-Kuppel / Halbkugel (für Dome-Kameras, BMA/EMA-Blitzleuchten, PIR-Linsen, Access Points, Feuerlöscher-Dom)
+  function pushHemisphere(batch, cx, cy, cz, uVec, vVec, normVec, rx, ry, rz, rings, segs, col) {
+    for (var r = 0; r < rings; r++) {
+      var phi0 = (r / rings) * (Math.PI * 0.5);
+      var phi1 = ((r + 1) / rings) * (Math.PI * 0.5);
+      var cp0 = Math.cos(phi0), sp0 = Math.sin(phi0);
+      var cp1 = Math.cos(phi1), sp1 = Math.sin(phi1);
+      for (var s = 0; s < segs; s++) {
+        var th0 = (s / segs) * Math.PI * 2;
+        var th1 = ((s + 1) / segs) * Math.PI * 2;
+        function hPt(cp, sp, th) {
+          var ct = Math.cos(th), st = Math.sin(th);
+          return [
+            cx + uVec[0] * (cp * ct * rx) + vVec[0] * (cp * st * ry) + normVec[0] * (sp * rz),
+            cy + uVec[1] * (cp * ct * rx) + vVec[1] * (cp * st * ry) + normVec[1] * (sp * rz),
+            cz + uVec[2] * (cp * ct * rx) + vVec[2] * (cp * st * ry) + normVec[2] * (sp * rz)
+          ];
+        }
+        var p00 = hPt(cp0, sp0, th0), p10 = hPt(cp0, sp0, th1);
+        var p11 = hPt(cp1, sp1, th1), p01 = hPt(cp1, sp1, th0);
+        var thM = (th0 + th1) * 0.5, phiM = (phi0 + phi1) * 0.5;
+        var cpm = Math.cos(phiM), spm = Math.sin(phiM), ctm = Math.cos(thM), stm = Math.sin(thM);
+        var nM = [
+          uVec[0] * cpm * ctm + vVec[0] * cpm * stm + normVec[0] * spm,
+          uVec[1] * cpm * ctm + vVec[1] * cpm * stm + normVec[1] * spm,
+          uVec[2] * cpm * ctm + vVec[2] * cpm * stm + normVec[2] * spm
+        ];
+        pushQuad(batch, p00, p10, p11, p01, nM, [0, 0], [1, 0], [1, 1], [0, 1], col);
+      }
+    }
+  }
+
   function addWallBlock(plasterB, crownB, baseboardB, x1, z1, x2, z2, y0, y1, thick, isTop, wSpec, glassBatches, metalB) {
     var dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
     if (len < 0.01) return;
@@ -8374,6 +8495,10 @@
     var bMetal   = getBatch(opq, 'metal',   null,               1.0, 0.0, 56.0);
     var bGlow    = getBatch(opq, 'glow',    null,               1.0, 0.72, 0.0);
     var bGlass   = getBatch(trn, 'glass',   null,               0.32, 0.14, 64.0);
+    var bShadow     = getBatch(trn, 'shadow',     glTextures.shadow, 0.85, 0.0,  0.0);
+    var bRedGlass   = getBatch(trn, 'redglass',   null,              0.68, 0.42, 64.0);
+    var bAmberGlass = getBatch(trn, 'amberglass', null,              0.72, 0.48, 64.0);
+    var bSmokeGlass = getBatch(trn, 'smokeglass', null,              0.52, 0.04, 72.0);
     var glassWallBatches = {
       glass_clear:   bGlass,
       glass_frosted: getBatch(trn, 'glass_frosted', null, 0.62, 0.18, 22.0),
@@ -8615,142 +8740,266 @@
         );
       }
 
+      // Helfer für realistische 3D-Steckdosentöpfe & Schalter-Rahmen (Gira/Jung/Busch-Jaeger Optik)
+      function addSchuko3D(offR) {
+        var cx = wx + right[0] * offR, cz = wz + right[2] * offR;
+        // Außenrahmen + leicht zurückgesetzte Zentralplatte
+        pushOrientedBox(bSolid, null, cx + nx * 0.008, y, cz + nz * 0.008, right, up, norm, 0.044, 0.044, 0.008, [0.96, 0.97, 0.99]);
+        pushOrientedBox(bSolid, null, cx + nx * 0.017, y, cz + nz * 0.017, right, up, norm, 0.034, 0.034, 0.004, [0.92, 0.94, 0.96]);
+        // Physisch abgesetzter Schuko-Topf-Ring + 2 Kontaktöffnungen + Messing-Schutzkontaktbügel
+        pushCylinderAxis(bSolid, cx + nx * 0.021, y, cz + nz * 0.021, right, up, norm, 0.006, 0.024, 0.022, 14, [0.84, 0.87, 0.91]);
+        pushCylinderAxis(bSolid, cx + nx * 0.024, y, cz + nz * 0.024, right, up, norm, 0.003, 0.019, 0.019, 14, [0.96, 0.97, 0.99]);
+        pushCylinderAxis(bSolid, cx + right[0] * -0.009 + nx * 0.026, y, cz + right[2] * -0.009 + nz * 0.026, right, up, norm, 0.002, 0.0035, 0.0035, 8, [0.06, 0.08, 0.11]);
+        pushCylinderAxis(bSolid, cx + right[0] *  0.009 + nx * 0.026, y, cz + right[2] *  0.009 + nz * 0.026, right, up, norm, 0.002, 0.0035, 0.0035, 8, [0.06, 0.08, 0.11]);
+        pushOrientedBox(bMetal, null, cx + nx * 0.025, y + 0.018, cz + nz * 0.025, right, up, norm, 0.0028, 0.0045, 0.003, [0.85, 0.72, 0.25]);
+        pushOrientedBox(bMetal, null, cx + nx * 0.025, y - 0.018, cz + nz * 0.025, right, up, norm, 0.0028, 0.0045, 0.003, [0.85, 0.72, 0.25]);
+      }
+
       switch (meta.model) {
-        case 'socket1':     placeWallBox(0.11, 0.11, 0.022, 'socket1', white, false); break;
-        case 'socket2':     placeWallBox(0.20, 0.11, 0.022, 'socket2', white, false); break;
-        case 'socket3':     placeWallBox(0.29, 0.11, 0.022, 'socket3', white, false); break;
-        case 'socket_ip44': placeWallBox(0.12, 0.13, 0.055, 'socket_ip44', grey, false); break;
+        case 'socket1':
+          addSchuko3D(0);
+          break;
+        case 'socket2':
+          pushOrientedBox(bSolid, null, wx + nx * 0.007, y, wz + nz * 0.007, right, up, norm, 0.095, 0.046, 0.007, [0.95, 0.96, 0.98]);
+          addSchuko3D(-0.046); addSchuko3D(0.046);
+          break;
+        case 'socket3':
+          pushOrientedBox(bSolid, null, wx + nx * 0.007, y, wz + nz * 0.007, right, up, norm, 0.142, 0.046, 0.007, [0.95, 0.96, 0.98]);
+          addSchuko3D(-0.092); addSchuko3D(0); addSchuko3D(0.092);
+          break;
+        case 'socket_ip44':
+          // Feuchtraum-AP-Steckdose mit grauem Gehäuse, Dichtungskragen, Scharnier & Klappdeckel
+          placeWallBox(0.115, 0.125, 0.052, 'socket_ip44', [0.70, 0.74, 0.79], false);
+          pushOrientedBox(bSolid, null, wx + nx * 0.056, y - 0.004, wz + nz * 0.056, right, up, norm, 0.048, 0.050, 0.007, [0.88, 0.90, 0.93]);
+          pushCylinderAxis(bSolid, wx + nx * 0.055, y + 0.050, wz + nz * 0.055, up, norm, right, 0.088, 0.008, 0.008, 8, [0.35, 0.40, 0.48]);
+          pushCylinderY(bSolid, wx + nx * 0.028, y - 0.082, y - 0.062, wz + nz * 0.028, 0.011, 8, [0.22, 0.26, 0.32]);
+          break;
         case 'had':
-          placeWallBox(0.13, 0.13, 0.032, null, white, false);
-          pushOrientedBox(bSolid, null, wx + nx * 0.036, y, wz + nz * 0.036, right, up, norm, 0.04, 0.04, 0.008, [0.95, 0.50, 0.12]);
+          placeWallBox(0.12, 0.12, 0.026, null, white, false);
+          pushOrientedBox(bSolid, null, wx + nx * 0.029, y, wz + nz * 0.029, right, up, norm, 0.042, 0.042, 0.005, [0.94, 0.95, 0.97]);
+          pushOrientedBox(bSolid, null, wx + nx * 0.034, y + 0.012, wz + nz * 0.034, right, up, norm, 0.028, 0.008, 0.003, [0.95, 0.48, 0.10]);
+          pushCylinderY(bSolid, wx + nx * 0.024, y - 0.055, y - 0.025, wz + nz * 0.024, 0.012, 10, [0.24, 0.28, 0.34]);
           break;
         case 'cee':
-          placeWallBox(0.15, 0.19, 0.085, 'cee', grey, false);
-          pushOrientedBox(bSolid, getBatch(opq, 'tex_cee', glTextures.cee, 1, 0, 24), wx + nx * 0.105, y - 0.01, wz + nz * 0.105, right, up, norm, 0.052, 0.052, 0.032, red, [1, 1, 1]);
+          // Realistische 16A/400V CEE-Wandsteckdose mit schrägem rotem Steckerkragen & Klappdeckel
+          pushOrientedBox(bSolid, null, wx + nx * 0.040, y + 0.01, wz + nz * 0.040, right, up, norm, 0.068, 0.088, 0.040, [0.76, 0.79, 0.84]);
+          pushCylinderAxis(bMetal, wx + nx * 0.105, y - 0.01, wz + nz * 0.105, right, up, norm, 0.062, 0.044, 0.042, 16, red);
+          pushCylinderAxis(bSolid, wx + nx * 0.136, y - 0.01, wz + nz * 0.136, right, up, norm, 0.008, 0.036, 0.036, 16, [0.55, 0.08, 0.08]);
+          pushOrientedBox(bSolid, null, wx + nx * 0.142, y + 0.032, wz + nz * 0.142, right, up, norm, 0.038, 0.014, 0.010, [0.92, 0.94, 0.97]);
+          pushCylinderY(bSolid, wx + nx * 0.042, y - 0.105, y - 0.075, wz + nz * 0.042, 0.014, 10, [0.24, 0.28, 0.34]);
           break;
-        case 'wallbox':     placeWallBox(0.32, 0.44, 0.14, 'wallbox', dark, true); break;
-        case 'switch1':
-          placeWallBox(0.11, 0.11, 0.020, 'switch1', white, false);
-          pushOrientedBox(bSolid, null, wx + nx * 0.026, y, wz + nz * 0.026, right, up, norm, 0.038, 0.038, 0.010, [0.99, 0.99, 1.0]);
+        case 'wallbox':
+          // Moderne 11 kW E-Mobilitäts-Wallbox mit Typ-2-Buchse, LED-Statusleiste & Ladekabel-Halter
+          placeWallBox(0.32, 0.44, 0.125, 'wallbox', [0.13, 0.16, 0.21], true);
+          pushOrientedBox(bMetal, null, wx + nx * 0.128, y, wz + nz * 0.128, right, up, norm, 0.162, 0.222, 0.006, [0.76, 0.80, 0.86]);
+          pushOrientedBox(bGlow, null, wx + nx * 0.134, y + 0.155, wz + nz * 0.134, right, up, norm, 0.115, 0.010, 0.006, [0.12, 0.84, 0.98]);
+          pushCylinderAxis(bMetal, wx + nx * 0.144, y - 0.03, wz + nz * 0.144, right, up, norm, 0.032, 0.048, 0.044, 16, [0.20, 0.24, 0.30]);
+          pushCylinderAxis(bSolid, wx + nx * 0.158, y - 0.03, wz + nz * 0.158, right, up, norm, 0.008, 0.036, 0.036, 14, [0.05, 0.07, 0.10]);
+          // Seitenkabel-Schleife
+          pushCylinderAxis(bSolid, wx + right[0] * 0.17 + nx * 0.07, y - 0.04, wz + right[2] * 0.17 + nz * 0.07, up, norm, right, 0.025, 0.085, 0.085, 14, [0.08, 0.10, 0.13]);
           break;
+        case 'switch1': {
+          // Realistischer Lichtschalter mit Rahmen, Schattenfuge & leicht angewinkelter Wippe
+          pushOrientedBox(bSolid, null, wx + nx * 0.008, y, wz + nz * 0.008, right, up, norm, 0.044, 0.044, 0.008, [0.95, 0.96, 0.98]);
+          pushOrientedBox(bSolid, null, wx + nx * 0.016, y, wz + nz * 0.016, right, up, norm, 0.036, 0.036, 0.004, [0.78, 0.82, 0.86]);
+          var tUp = [up[0] * 0.985 + norm[0] * 0.17, up[1] * 0.985 + norm[1] * 0.17, up[2] * 0.985 + norm[2] * 0.17];
+          var tNm = [norm[0] * 0.985 - up[0] * 0.17, norm[1] * 0.985 - up[1] * 0.17, norm[2] * 0.985 - up[2] * 0.17];
+          pushOrientedBox(bSolid, null, wx + nx * 0.024, y, wz + nz * 0.024, right, tUp, tNm, 0.033, 0.033, 0.007, [0.99, 0.99, 1.0]);
+          break;
+        }
         case 'switch2':
-          placeWallBox(0.11, 0.11, 0.020, 'switch2', white, false);
-          pushOrientedBox(bSolid, null, wx + nx * 0.026 - right[0] * 0.02, y, wz + nz * 0.026 - right[2] * 0.02, right, up, norm, 0.017, 0.038, 0.010, white);
-          pushOrientedBox(bSolid, null, wx + nx * 0.026 + right[0] * 0.02, y, wz + nz * 0.026 + right[2] * 0.02, right, up, norm, 0.017, 0.038, 0.010, white);
+        case 'jalousie':
+          pushOrientedBox(bSolid, null, wx + nx * 0.008, y, wz + nz * 0.008, right, up, norm, 0.044, 0.044, 0.008, [0.95, 0.96, 0.98]);
+          pushOrientedBox(bSolid, null, wx + nx * 0.016, y, wz + nz * 0.016, right, up, norm, 0.036, 0.036, 0.004, [0.76, 0.80, 0.85]);
+          pushOrientedBox(bSolid, null, wx + nx * 0.024 - right[0] * 0.017, y, wz + nz * 0.024 - right[2] * 0.017, right, up, norm, 0.0155, 0.033, 0.008, [0.99, 0.99, 1.0]);
+          pushOrientedBox(bSolid, null, wx + nx * 0.024 + right[0] * 0.017, y, wz + nz * 0.024 + right[2] * 0.017, right, up, norm, 0.0155, 0.033, 0.008, [0.99, 0.99, 1.0]);
           break;
-        case 'jalousie':    placeWallBox(0.11, 0.11, 0.020, 'jalousie', white, false); break;
         case 'dimmer':
-          placeWallBox(0.11, 0.11, 0.020, 'dimmer', white, false);
-          pushOrientedBox(bSolid, null, wx + nx * 0.032, y, wz + nz * 0.032, right, up, norm, 0.024, 0.024, 0.018, white);
+          pushOrientedBox(bSolid, null, wx + nx * 0.008, y, wz + nz * 0.008, right, up, norm, 0.044, 0.044, 0.008, [0.95, 0.96, 0.98]);
+          pushOrientedBox(bSolid, null, wx + nx * 0.016, y, wz + nz * 0.016, right, up, norm, 0.034, 0.034, 0.004, [0.90, 0.92, 0.95]);
+          pushCylinderAxis(bMetal, wx + nx * 0.023, y, wz + nz * 0.023, right, up, norm, 0.008, 0.023, 0.022, 16, [0.76, 0.80, 0.86]);
+          pushCylinderAxis(bSolid, wx + nx * 0.034, y, wz + nz * 0.034, right, up, norm, 0.018, 0.020, 0.018, 16, [0.98, 0.99, 1.0]);
           break;
-        case 'thermo':      placeWallBox(0.12, 0.12, 0.032, 'thermo', white, false); break;
+        case 'thermo':
+          placeWallBox(0.11, 0.11, 0.028, 'thermo', white, false);
+          pushOrientedBox(bMetal, null, wx + nx * 0.029, y + 0.012, wz + nz * 0.029, right, up, norm, 0.036, 0.022, 0.004, [0.12, 0.16, 0.22]);
+          pushOrientedBox(bGlow, null, wx + nx * 0.033, y + 0.012, wz + nz * 0.033, right, up, norm, 0.030, 0.016, 0.002, [0.22, 0.78, 0.98]);
+          break;
         case 'bwm':
-          placeWallBox(0.10, 0.10, 0.035, null, white, false);
-          pushOrientedBox(bSolid, null, wx + nx * 0.042, y, wz + nz * 0.042, right, up, norm, 0.032, 0.024, 0.018, [0.85, 0.92, 0.98]);
+          placeWallBox(0.10, 0.10, 0.030, null, white, false);
+          pushHemisphere(bSolid, wx + nx * 0.030, y, wz + nz * 0.030, right, up, norm, 0.032, 0.026, 0.022, 5, 12, [0.90, 0.94, 0.98]);
           break;
-        case 'uv':          placeWallBox(0.42, 0.62, 0.13, 'uv', grey, true); break;
-        case 'hv':          placeWallBox(0.62, 1.15, 0.22, 'uv', grey, true); break;
-        case 'abzweig':     placeWallBox(0.11, 0.11, 0.016, null, white, false); break;
+        case 'uv':
+        case 'hv': {
+          // Realistischer Hager/ABB Verteilerschrank mit Rahmen, Rauchglas-Sichtfenster, echten 3D-Hutschienen & FI/LS!
+          var isHv = (meta.model === 'hv');
+          var cw = isHv ? 0.62 : 0.44, ch = isHv ? 1.12 : 0.64, cd = isHv ? 0.21 : 0.135;
+          var nRows = isHv ? 5 : 3;
+          // Stahlblech-Korpus + Rückwand
+          pushOrientedBox(bMetal, null, wx + nx * (cd * 0.5), y, wz + nz * (cd * 0.5), right, up, norm, cw * 0.5, ch * 0.5, cd * 0.5, [0.88, 0.90, 0.93]);
+          // Vertiefter Innenraum hinter der Tür
+          pushOrientedBox(bSolid, null, wx + nx * (cd - 0.012), y, wz + nz * (cd - 0.012), right, up, norm, cw * 0.43, ch * 0.43, 0.006, [0.11, 0.15, 0.21]);
+          // Echte 3D-Hutschienen + blaue FI & weiße LS-Schalter mit schwarzen Kipphebeln!
+          for (var r3 = 0; r3 < nRows; r3++) {
+            var ry3 = y + ch * 0.34 - r3 * (ch * 0.72 / Math.max(1, nRows - 1));
+            pushOrientedBox(bMetal, null, wx + nx * (cd - 0.004), ry3, wz + nz * (cd - 0.004), right, up, norm, cw * 0.40, 0.012, 0.004, [0.72, 0.76, 0.82]);
+            var mods = isHv ? 12 : 9;
+            var modW = (cw * 0.76) / mods;
+            for (var m3 = 0; m3 < mods; m3++) {
+              var mx3 = -cw * 0.36 + (m3 + 0.5) * modW;
+              var isFi = (m3 < 2);
+              pushOrientedBox(bSolid, null, wx + right[0] * mx3 + nx * (cd + 0.002), ry3, wz + right[2] * mx3 + nz * (cd + 0.002), right, up, norm, modW * 0.44, 0.036, 0.009, [0.92, 0.94, 0.96]);
+              pushOrientedBox(bSolid, null, wx + right[0] * mx3 + nx * (cd + 0.012), ry3, wz + right[2] * mx3 + nz * (cd + 0.012), right, up, norm, modW * 0.30, 0.010, 0.006, isFi ? [0.14, 0.44, 0.92] : [0.10, 0.13, 0.18]);
+            }
+          }
+          // Getönte Sichtfenster-Tür + verchromter Drehgriff rechts
+          pushOrientedBox(bSmokeGlass, null, wx + nx * (cd + 0.018), y, wz + nz * (cd + 0.018), right, up, norm, cw * 0.44, ch * 0.44, 0.004, [0.55, 0.75, 0.92]);
+          pushOrientedBox(bMetal, null, wx + right[0] * (cw * 0.46) + nx * (cd + 0.018), y, wz + right[2] * (cw * 0.46) + nz * (cd + 0.018), right, up, norm, 0.014, 0.055, 0.014, [0.78, 0.82, 0.88]);
+          // Kabelverschraubungen oben
+          for (var g3 = -2; g3 <= 2; g3++) {
+            pushCylinderY(bSolid, wx + right[0] * (g3 * cw * 0.16) + nx * (cd * 0.45), y + ch * 0.5, y + ch * 0.5 + 0.028, wz + right[2] * (g3 * cw * 0.16) + nz * (cd * 0.45), 0.012, 8, [0.22, 0.26, 0.32]);
+          }
+          break;
+        }
+        case 'abzweig':     placeWallBox(0.11, 0.11, 0.018, null, white, false); break;
         case 'wall_light':
-          pushOrientedBox(bMetal, null, wx + nx * 0.03, y, wz + nz * 0.03, right, up, norm, 0.07, 0.14, 0.03, dark);
-          pushOrientedBox(bGlow, null, wx + nx * 0.065, y, wz + nz * 0.065, right, up, norm, 0.06, 0.12, 0.02, [1.0, 0.96, 0.74]);
+          // Moderne Up/Down-Architektur-Wandleuchte aus gebürstetem Anthrazit-Alu
+          pushCylinderY(bMetal, wx + nx * 0.055, y - 0.11, y + 0.11, wz + nz * 0.055, 0.044, 16, [0.20, 0.24, 0.30]);
+          pushOrientedBox(bMetal, null, wx + nx * 0.022, y, wz + nz * 0.022, right, up, norm, 0.032, 0.065, 0.022, [0.24, 0.28, 0.34]);
+          pushCylinderY(bGlow, wx + nx * 0.055, y + 0.105, y + 0.122, wz + nz * 0.055, 0.038, 14, [1.0, 0.94, 0.72]);
+          pushCylinderY(bGlow, wx + nx * 0.055, y - 0.122, y - 0.105, wz + nz * 0.055, 0.038, 14, [1.0, 0.94, 0.72]);
           break;
-        case 'exit_sign':   placeWallBox(0.32, 0.16, 0.055, 'exit_sign', white, false); break;
+        case 'exit_sign':
+          pushOrientedBox(bMetal, null, wx + nx * 0.015, y, wz + nz * 0.015, right, up, norm, 0.165, 0.085, 0.015, [0.90, 0.92, 0.95]);
+          placeWallBox(0.32, 0.16, 0.052, 'exit_sign', white, false);
+          break;
 
-        // --- BMA TAB 3D-MODELLE ---
-        case 'bmz':         placeWallBox(0.48, 0.42, 0.14, 'bmz', grey, true); break;
-        case 'fbf':         placeWallBox(0.28, 0.24, 0.075, 'fbf', grey, true); break;
-        case 'fat':         placeWallBox(0.28, 0.24, 0.075, 'fat', grey, true); break;
-        case 'fsd':         placeWallBox(0.26, 0.26, 0.12, 'fsd', steel, true); break;
-        case 'fse':         placeWallBox(0.11, 0.11, 0.055, 'fse', steel, true); break;
-        case 'flk':         placeWallBox(0.36, 0.44, 0.12, 'flk', red, true); break;
+        // --- BMA TAB ULTRA-REALISTISCHE 3D-MODELLE ---
+        case 'bmz':
+          placeWallBox(0.48, 0.42, 0.135, 'bmz', [0.85, 0.88, 0.92], true);
+          pushOrientedBox(bGlow, null, wx - right[0] * 0.06 + nx * 0.140, y + 0.04, wz - right[2] * 0.06 + nz * 0.140, right, up, norm, 0.10, 0.055, 0.004, [0.16, 0.82, 0.45]);
+          pushCylinderAxis(bMetal, wx + right[0] * 0.17 + nx * 0.142, y - 0.09, wz + right[2] * 0.17 + nz * 0.142, right, up, norm, 0.012, 0.014, 0.014, 10, steel);
+          break;
+        case 'fbf':         placeWallBox(0.28, 0.24, 0.078, 'fbf', grey, true); break;
+        case 'fat':
+          placeWallBox(0.28, 0.24, 0.078, 'fat', grey, true);
+          pushOrientedBox(bGlow, null, wx + nx * 0.081, y + 0.015, wz + nz * 0.081, right, up, norm, 0.095, 0.048, 0.003, [0.20, 0.86, 0.48]);
+          break;
+        case 'fsd':
+          // Massiver Edelstahl-FSD-Tresor Kl. 3 mit Schutzkragen, Schließzylinder & roter LED
+          placeWallBox(0.26, 0.26, 0.12, 'fsd', [0.78, 0.82, 0.88], true);
+          pushOrientedBox(bMetal, null, wx + nx * 0.065, y + 0.138, wz + nz * 0.065, right, up, norm, 0.145, 0.012, 0.085, [0.72, 0.76, 0.82]);
+          pushCylinderAxis(bMetal, wx + nx * 0.128, y - 0.015, wz + nz * 0.128, right, up, norm, 0.016, 0.036, 0.032, 16, [0.58, 0.63, 0.70]);
+          pushCylinderAxis(bGlow, wx + right[0] * 0.08 + nx * 0.126, y + 0.04, wz + right[2] * 0.08 + nz * 0.126, right, up, norm, 0.008, 0.008, 0.008, 10, [1.0, 0.14, 0.14]);
+          break;
+        case 'fse':
+          placeWallBox(0.11, 0.11, 0.055, 'fse', steel, true);
+          pushCylinderAxis(bMetal, wx + nx * 0.060, y - 0.006, wz + nz * 0.060, right, up, norm, 0.012, 0.018, 0.016, 12, [0.52, 0.56, 0.62]);
+          break;
+        case 'flk':
+          placeWallBox(0.36, 0.44, 0.125, 'flk', red, true);
+          pushOrientedBox(bMetal, null, wx + nx * 0.132, y - 0.10, wz + nz * 0.132, right, up, norm, 0.028, 0.016, 0.012, steel);
+          break;
         case 'ue':
-          placeWallBox(0.28, 0.26, 0.09, 'ue', grey, true);
-          // LTE-Antenne oben auf der ÜE
-          pushOrientedBox(bMetal, null, wx + nx * 0.05, y + 0.19, wz + nz * 0.05, right, up, norm, 0.008, 0.07, 0.008, dark);
+          placeWallBox(0.28, 0.26, 0.095, 'ue', grey, true);
+          pushCylinderY(bMetal, wx + right[0] * 0.08 + nx * 0.05, y + 0.13, y + 0.28, wz + right[2] * 0.08 + nz * 0.05, 0.007, 8, dark);
+          pushCylinderY(bMetal, wx - right[0] * 0.08 + nx * 0.05, y + 0.13, y + 0.25, wz - right[2] * 0.08 + nz * 0.05, 0.007, 8, dark);
           break;
         case 'fbl':
-          // Feuerwehr-Blitzleuchte außen (Farbe automatisch nach Stadt-TAB: Rot oder Gelb/Orange!)
-          pushOrientedBox(bMetal, null, wx + nx * 0.03, y, wz + nz * 0.03, right, up, norm, 0.07, 0.07, 0.03, dark);
-          pushOrientedBox(bGlow, null, wx + nx * 0.095, y, wz + nz * 0.095, right, up, norm, 0.055, 0.065, 0.055, tabProf.fblRgb);
+          // Realistische Feuerwehr-Kennleuchte außen mit Sockel, glühendem Kern & transparenter Fresnel-Haube!
+          pushCylinderAxis(bMetal, wx + nx * 0.025, y, wz + nz * 0.025, right, up, norm, 0.050, 0.058, 0.052, 16, dark);
+          pushCylinderAxis(bGlow,  wx + nx * 0.068, y, wz + nz * 0.068, right, up, norm, 0.042, 0.024, 0.018, 12, tabProf.fblRgb);
+          pushHemisphere(tabProf.fblRgb[1] > 0.4 ? bAmberGlass : bRedGlass, wx + nx * 0.050, y, wz + nz * 0.050, right, up, norm, 0.048, 0.048, 0.072, 6, 16, tabProf.fblRgb);
           break;
-        case 'mcp':         placeWallBox(0.14, 0.14, 0.048, 'mcp', red, false); break;
+        case 'mcp':
+          // Realistischer roter Handfeuermelder mit vertiefter Scheibe, Schutzhauben-Scharnier & Druckpunkt
+          placeWallBox(0.138, 0.138, 0.048, 'mcp', red, false);
+          pushOrientedBox(bSolid, null, wx + nx * 0.051, y + 0.066, wz + nz * 0.051, right, up, norm, 0.068, 0.007, 0.012, dark);
+          pushOrientedBox(bGlass, null, wx + nx * 0.056, y - 0.004, wz + nz * 0.056, right, up, norm, 0.064, 0.062, 0.004, [0.92, 0.96, 1.0]);
+          break;
         case 'siren':
         case 'strobe':
-          pushOrientedBox(bSolid, null, wx + nx * 0.025, y, wz + nz * 0.025, right, up, norm, 0.065, 0.065, 0.025, red);
-          pushOrientedBox(meta.model === 'strobe' ? bGlow : bSolid, null, wx + nx * 0.065, y, wz + nz * 0.065, right, up, norm, 0.046, 0.046, 0.035, [1.0, 0.22, 0.22]);
+          // Runde BMA-Sirene / EN-54-23 Blitzleuchte mit Sockel, Lamellen & transparenter roter Kuppel
+          pushCylinderAxis(bSolid, wx + nx * 0.018, y, wz + nz * 0.018, right, up, norm, 0.036, 0.058, 0.054, 16, red);
+          pushCylinderAxis(bSolid, wx + nx * 0.046, y, wz + nz * 0.046, right, up, norm, 0.022, 0.048, 0.044, 16, [0.72, 0.08, 0.08]);
+          if (meta.model === 'strobe') {
+            pushCylinderAxis(bGlow, wx + nx * 0.062, y, wz + nz * 0.062, right, up, norm, 0.020, 0.022, 0.016, 12, [1.0, 0.25, 0.20]);
+            pushHemisphere(bRedGlass, wx + nx * 0.054, y, wz + nz * 0.054, right, up, norm, 0.042, 0.042, 0.045, 5, 16, [1.0, 0.16, 0.16]);
+          }
           break;
         case 'pa_bma':
-          placeWallBox(0.10, 0.10, 0.026, null, white, false);
-          pushOrientedBox(bGlow, null, wx + nx * 0.032, y, wz + nz * 0.032, right, up, norm, 0.018, 0.018, 0.01, [1.0, 0.18, 0.18]);
+          placeWallBox(0.095, 0.095, 0.024, null, white, false);
+          pushHemisphere(bGlow, wx + nx * 0.024, y, wz + nz * 0.024, right, up, norm, 0.016, 0.016, 0.016, 4, 12, [1.0, 0.14, 0.14]);
           break;
-        case 'fsa':         placeWallBox(0.11, 0.11, 0.065, null, dark, true); break;
-        case 'extinguisher':
-          // Echter 3D-Feuerlöscher (roter Druckzylinder + schwarzer Griff & Düse)
-          pushCylinderY(bMetal, wx + nx * 0.10, y - 0.28, y + 0.24, wz + nz * 0.10, 0.085, 14, [0.85, 0.10, 0.10]);
-          pushCylinderY(bSolid, wx + nx * 0.10, y + 0.24, y + 0.34, wz + nz * 0.10, 0.032, 10, dark);
-          pushOrientedBox(bSolid, null, wx + nx * 0.12, y + 0.32, wz + nz * 0.12, right, up, norm, 0.07, 0.015, 0.02, dark);
+        case 'fsa':
+          placeWallBox(0.105, 0.105, 0.058, null, dark, true);
+          pushCylinderAxis(bMetal, wx + nx * 0.064, y, wz + nz * 0.064, right, up, norm, 0.016, 0.032, 0.032, 14, steel);
           break;
+        case 'extinguisher': {
+          // Hochdetaillierter 6-kg-Feuerlöscher mit Dom, Standfuß, Manometer, Ventilhebel & Löschschlauch + Düse
+          var ex = wx + nx * 0.105, ez = wz + nz * 0.105;
+          pushCylinderY(bSolid, ex, y - 0.30, y - 0.26, ez, 0.090, 18, dark);
+          pushCylinderY(bMetal, ex, y - 0.26, y + 0.18, ez, 0.086, 18, [0.86, 0.09, 0.09]);
+          pushHemisphere(bMetal, ex, y + 0.18, ez, [1, 0, 0], [0, 0, 1], [0, 1, 0], 0.086, 0.086, 0.068, 5, 18, [0.86, 0.09, 0.09]);
+          pushCylinderY(bMetal, ex, y + 0.24, y + 0.31, ez, 0.024, 12, [0.85, 0.72, 0.25]); // Messingventil
+          pushOrientedBox(bSolid, null, ex + nx * 0.03, y + 0.32, ez + nz * 0.03, right, up, norm, 0.016, 0.014, 0.065, dark);
+          pushOrientedBox(bSolid, null, ex + nx * 0.03, y + 0.35, ez + nz * 0.03, right, up, norm, 0.014, 0.010, 0.072, dark);
+          // Löschschlauch seitlich + trichterförmige Düse
+          pushCylinderY(bSolid, ex + right[0] * 0.095, y - 0.12, y + 0.24, ez + right[2] * 0.095, 0.012, 10, dark);
+          pushCylinderY(bSolid, ex + right[0] * 0.095, y - 0.20, y - 0.12, ez + right[2] * 0.095, 0.024, 12, dark);
+          break;
+        }
         case 'assembly':
           placeWallBox(0.32, 0.32, 0.03, 'exit_sign', [0.09, 0.64, 0.29], false);
           break;
         case 'linear_det':
           placeWallBox(0.18, 0.22, 0.10, null, grey, true);
-          pushOrientedBox(bSolid, null, wx + nx * 0.105, y, wz + nz * 0.105, right, up, norm, 0.05, 0.05, 0.01, dark);
+          pushCylinderAxis(bMetal, wx + nx * 0.112, y, wz + nz * 0.112, right, up, norm, 0.024, 0.044, 0.040, 14, dark);
           break;
         case 'linear_ref':
           placeWallBox(0.14, 0.14, 0.025, null, [0.95, 0.78, 0.16], true);
           break;
         case 'asr':
-          // Ansaugrauchmelder (Gehäuse mit Ansaugrohr nach oben)
           placeWallBox(0.28, 0.34, 0.12, null, [0.86, 0.89, 0.93], true);
           pushOrientedBox(bGlow, null, wx + nx * 0.125, y + 0.06, wz + nz * 0.125, right, up, norm, 0.08, 0.025, 0.008, [0.95, 0.22, 0.22]);
-          pushCylinderY(bSolid, wx + nx * 0.06, y + 0.17, Math.min(wallH - 0.03, y + 0.95), wz + nz * 0.06, 0.016, 10, [0.85, 0.16, 0.16]);
+          pushCylinderY(bSolid, wx + nx * 0.06, y + 0.17, Math.min(wallH - 0.03, y + 0.95), wz + nz * 0.06, 0.016, 12, [0.85, 0.16, 0.16]);
           break;
         case 'lkm':
-          // Lüftungskanalmelder an der Decke/Kanal
           pushOrientedBox(bSolid, null, wx, y - 0.04, wz, [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.14, 0.045, 0.09, grey);
           pushOrientedBox(bGlow, null, wx, y - 0.088, wz, [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.04, 0.008, 0.04, [0.95, 0.22, 0.22]);
           break;
         case 'flame':
-          // UV/IR Flammenmelder auf Wandhalter
           placeWallBox(0.14, 0.14, 0.11, null, red, true);
-          pushOrientedBox(bMetal, null, wx + nx * 0.115, y, wz + nz * 0.115, right, up, norm, 0.045, 0.045, 0.015, dark);
+          pushCylinderAxis(bMetal, wx + nx * 0.122, y, wz + nz * 0.122, right, up, norm, 0.024, 0.042, 0.036, 14, dark);
           break;
         case 'bma_mod':
-          // Busmodul (ISM / STR / ANS) im roten/grauen AP-Gehäuse
           placeWallBox(0.15, 0.11, 0.055, null, [0.88, 0.90, 0.93], false);
           pushOrientedBox(bGlow, null, wx + nx * 0.058, y, wz + nz * 0.058, right, up, norm, 0.045, 0.014, 0.006, [0.96, 0.42, 0.14]);
           break;
         case 'bma_fla':
-          // Feuerlöschanlage / Sprinkler-Steuerschrank
           placeWallBox(0.42, 0.52, 0.16, 'bmz', red, true);
           break;
         case 'rwa_z':
-          // RWA-Zentrale (orange/graues Wandgehäuse)
           placeWallBox(0.36, 0.42, 0.13, null, [0.88, 0.90, 0.93], true);
           pushOrientedBox(bSolid, null, wx + nx * 0.134, y + 0.13, wz + nz * 0.134, right, up, norm, 0.15, 0.035, 0.006, [0.92, 0.38, 0.06]);
           pushOrientedBox(bGlow, null, wx + nx * 0.134, y - 0.02, wz + nz * 0.134, right, up, norm, 0.09, 0.05, 0.006, [0.22, 0.85, 0.45]);
           break;
         case 'rwa_hse':
-          // RWA-Handsteuereinrichtung (orangefarbenes Druckknopfgehäuse)
           placeWallBox(0.14, 0.14, 0.048, null, [0.94, 0.45, 0.08], false);
           pushOrientedBox(bSolid, null, wx + nx * 0.052, y, wz + nz * 0.052, right, up, norm, 0.042, 0.042, 0.008, white);
           break;
         case 'rwa_abzug':
-          // RWA-Lichtkuppel / NRWG an der Decke
           pushOrientedBox(bMetal, null, wx, y - 0.02, wz, [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.45, 0.03, 0.45, grey);
           pushOrientedBox(bGlass, null, wx, y - 0.04, wz, [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.38, 0.02, 0.38, [0.75, 0.88, 0.98]);
           break;
         case 'bsk':
-          // Brandschutzklappe (Kanaldurchführung mit Stellantrieb)
           placeWallBox(0.34, 0.24, 0.12, null, steel, true);
           pushOrientedBox(bSolid, null, wx + nx * 0.126, y, wz + nz * 0.126, right, up, norm, 0.045, 0.065, 0.025, [0.90, 0.32, 0.08]);
           break;
 
-        // --- EMA (VdS 2311 KLASSE C) 3D-MODELLE ---
+        // --- EMA (VdS 2311 KLASSE C) REALISTISCHE 3D-MODELLE ---
         case 'emz':      placeWallBox(0.44, 0.48, 0.14, 'emz', grey, true); break;
-        case 'ema_se':   placeWallBox(0.16, 0.20, 0.036, 'ema_se', white, false); break;
+        case 'ema_se':   placeWallBox(0.16, 0.20, 0.034, 'ema_se', white, false); break;
         case 'ema_bs':
           placeWallBox(0.08, 0.14, 0.035, null, steel, true);
           pushOrientedBox(bGlow, null, wx + nx * 0.038, y + 0.035, wz + nz * 0.038, right, up, norm, 0.012, 0.012, 0.008, [0.75, 0.35, 1.0]);
@@ -8759,38 +9008,38 @@
           pushOrientedBox(bSolid, null, wx + nx * 0.018, y, wz + nz * 0.018, right, up, norm, 0.045, 0.016, 0.014, white);
           pushOrientedBox(bSolid, null, wx + nx * 0.018, y - 0.032, wz + nz * 0.018, right, up, norm, 0.045, 0.014, 0.014, [0.65, 0.35, 0.92]);
           break;
-        case 'ema_rk':
-          placeWallBox(0.06, 0.09, 0.025, null, steel, true);
-          break;
+        case 'ema_rk':   placeWallBox(0.06, 0.09, 0.025, null, steel, true); break;
         case 'ema_gb':
           placeWallBox(0.09, 0.09, 0.026, null, white, false);
           pushOrientedBox(bGlow, null, wx + nx * 0.030, y, wz + nz * 0.030, right, up, norm, 0.016, 0.016, 0.008, [0.75, 0.38, 0.98]);
           break;
         case 'ema_bwm':
-          placeWallBox(0.09, 0.14, 0.055, null, white, false);
-          pushOrientedBox(bSolid, null, wx + nx * 0.062, y - 0.01, wz + nz * 0.062, right, up, norm, 0.036, 0.045, 0.018, [0.88, 0.84, 0.96]);
-          pushOrientedBox(bGlow, null, wx + nx * 0.072, y + 0.042, wz + nz * 0.072, right, up, norm, 0.010, 0.008, 0.006, [0.75, 0.30, 1.0]);
+          // Echter Dual-BWM mit gekrümmter Fresnel-Kuppel & Status-LED
+          placeWallBox(0.086, 0.135, 0.048, null, white, false);
+          pushHemisphere(bSolid, wx + nx * 0.046, y - 0.010, wz + nz * 0.046, right, up, norm, 0.034, 0.042, 0.022, 5, 14, [0.92, 0.90, 0.97]);
+          pushOrientedBox(bGlow, null, wx + nx * 0.052, y + 0.044, wz + nz * 0.052, right, up, norm, 0.010, 0.008, 0.006, [0.75, 0.30, 1.0]);
           break;
         case 'ema_um':
           placeWallBox(0.10, 0.10, 0.032, null, dark, false);
           pushOrientedBox(bSolid, null, wx + nx * 0.038, y, wz + nz * 0.038, right, up, norm, 0.026, 0.026, 0.010, [0.86, 0.20, 0.85]);
           break;
         case 'ema_sg_a':
-          placeWallBox(0.24, 0.32, 0.09, 'ema_sg_a', white, true);
-          pushOrientedBox(bGlow, null, wx + nx * 0.098, y - 0.09, wz + nz * 0.098, right, up, norm, 0.065, 0.045, 0.035, [1.0, 0.62, 0.08]);
+          // Außensignalgeber mit wetterfestem Gehäuse & transparenter oranger Blitz-Haube unten
+          placeWallBox(0.24, 0.30, 0.088, 'ema_sg_a', white, true);
+          pushCylinderAxis(bGlow, wx + nx * 0.096, y - 0.095, wz + nz * 0.096, right, up, norm, 0.024, 0.024, 0.018, 12, [1.0, 0.68, 0.12]);
+          pushHemisphere(bAmberGlass, wx + nx * 0.088, y - 0.095, wz + nz * 0.088, right, up, norm, 0.055, 0.042, 0.055, 5, 16, [1.0, 0.62, 0.08]);
           break;
         case 'ema_sg_i':
           placeWallBox(0.13, 0.13, 0.048, null, white, false);
-          pushOrientedBox(bSolid, null, wx + nx * 0.052, y, wz + nz * 0.052, right, up, norm, 0.042, 0.042, 0.012, [0.60, 0.25, 0.90]);
+          pushCylinderAxis(bSolid, wx + nx * 0.054, y, wz + nz * 0.054, right, up, norm, 0.014, 0.042, 0.038, 14, [0.60, 0.25, 0.90]);
           break;
         case 'ema_ue':
           placeWallBox(0.28, 0.26, 0.09, 'ue', grey, true);
-          pushOrientedBox(bMetal, null, wx + nx * 0.05, y + 0.19, wz + nz * 0.05, right, up, norm, 0.008, 0.07, 0.008, dark);
+          pushCylinderY(bMetal, wx + nx * 0.05, y + 0.13, y + 0.27, wz + nz * 0.05, 0.007, 8, dark);
           break;
         case 'ftt':
-          // Fluchttürterminal (grünes Nottastergehäuse nach EltVTR)
           placeWallBox(0.14, 0.16, 0.052, null, [0.09, 0.64, 0.29], false);
-          pushOrientedBox(bGlow, null, wx + nx * 0.056, y, wz + nz * 0.056, right, up, norm, 0.036, 0.036, 0.012, [0.95, 0.18, 0.18]);
+          pushCylinderAxis(bGlow, wx + nx * 0.056, y, wz + nz * 0.056, right, up, norm, 0.016, 0.034, 0.030, 14, [0.95, 0.18, 0.18]);
           break;
         case 'ema_ng':
           placeWallBox(0.32, 0.34, 0.12, null, [0.85, 0.88, 0.92], true);
@@ -8798,10 +9047,9 @@
           break;
         case 'ema_nebel':
           placeWallBox(0.34, 0.44, 0.18, null, white, true);
-          pushOrientedBox(bMetal, null, wx + nx * 0.19, y - 0.10, wz + nz * 0.19, right, up, norm, 0.03, 0.03, 0.02, dark);
+          pushCylinderAxis(bMetal, wx + nx * 0.19, y - 0.10, wz + nz * 0.19, right, up, norm, 0.025, 0.026, 0.020, 12, dark);
           break;
         case 'ema_wb': {
-          // Tresor / Wertbehältnis mit EMA-Überwachung
           var tRot = dev.rot || 0;
           var tr = [Math.cos(tRot), 0, Math.sin(tRot)], tn = [-Math.sin(tRot), 0, Math.cos(tRot)], tu = [0, 1, 0];
           pushOrientedBox(bMetal, null, wx, 0.62, wz, tr, tu, tn, 0.36, 0.62, 0.31, [0.24, 0.27, 0.33]);
@@ -8814,72 +9062,110 @@
           pushOrientedBox(bGlow, null, wx + nx * 0.029, y + 0.04, wz + nz * 0.029, right, up, norm, 0.028, 0.008, 0.004, [0.22, 0.80, 0.98]);
           break;
 
-        // --- NETZWERK & SAT ---
-        case 'rj45_1':      placeWallBox(0.11, 0.11, 0.022, 'rj45_1', white, false); break;
-        case 'rj45_2':      placeWallBox(0.11, 0.11, 0.022, 'rj45_2', white, false); break;
-        case 'rack':        placeWallBox(0.60, 0.56, 0.42, 'rack', dark, true); break;
-        case 'router':      placeWallBox(0.24, 0.16, 0.055, 'rack', dark, false); break;
+        // --- NETZWERK, VIDEO & SAT ULTRA-REALISTISCHE 3D-MODELLE ---
+        case 'rj45_1':      placeWallBox(0.105, 0.105, 0.022, 'rj45_1', white, false); break;
+        case 'rj45_2':      placeWallBox(0.105, 0.105, 0.022, 'rj45_2', white, false); break;
+        case 'rack': {
+          // 19"-Netzwerkschrank mit Rauchglastür, Patchfeldern, PoE-Switch & leuchtenden Link-LEDs
+          pushOrientedBox(bMetal, null, wx + nx * 0.21, y, wz + nz * 0.21, right, up, norm, 0.30, 0.28, 0.21, [0.13, 0.16, 0.21]);
+          for (var u3 = 0; u3 < 4; u3++) {
+            var uy3 = y + 0.17 - u3 * 0.11;
+            pushOrientedBox(bMetal, null, wx + nx * 0.39, uy3, wz + nz * 0.39, right, up, norm, 0.25, 0.036, 0.015, [0.20, 0.24, 0.30]);
+            for (var p3 = 0; p3 < 8; p3++) {
+              var px3 = -0.18 + p3 * 0.05;
+              pushOrientedBox(bGlow, null, wx + right[0] * px3 + nx * 0.408, uy3 + 0.012, wz + right[2] * px3 + nz * 0.408, right, up, norm, 0.008, 0.005, 0.003, (p3 + u3) % 3 === 0 ? [0.18, 0.92, 0.45] : [0.98, 0.72, 0.14]);
+            }
+          }
+          pushOrientedBox(bSmokeGlass, null, wx + nx * 0.422, y, wz + nz * 0.422, right, up, norm, 0.27, 0.25, 0.005, [0.45, 0.65, 0.85]);
+          pushOrientedBox(bMetal, null, wx + right[0] * 0.27 + nx * 0.426, y, wz + right[2] * 0.27 + nz * 0.426, right, up, norm, 0.012, 0.055, 0.012, steel);
+          break;
+        }
+        case 'router':      placeWallBox(0.24, 0.16, 0.052, 'rack', dark, false); break;
         case 'cam':
-          pushOrientedBox(bSolid, null, wx + nx * 0.03, y, wz + nz * 0.03, right, up, norm, 0.06, 0.06, 0.03, white);
-          pushOrientedBox(bMetal, null, wx + nx * 0.08, y - 0.02, wz + nz * 0.08, right, up, norm, 0.045, 0.045, 0.045, dark);
+          // Fix-Dome IP-Kamera mit weißem Sockel, schwarzem Objektiv-Kern & Rauchglas-Kuppel
+          pushCylinderAxis(bMetal, wx + nx * 0.022, y, wz + nz * 0.022, right, up, norm, 0.044, 0.068, 0.064, 18, white);
+          pushCylinderAxis(bSolid, wx + nx * 0.052, y - 0.008, wz + nz * 0.052, right, up, norm, 0.030, 0.036, 0.028, 14, dark);
+          pushHemisphere(bSmokeGlass, wx + nx * 0.042, y, wz + nz * 0.042, right, up, norm, 0.058, 0.058, 0.054, 6, 18, [0.15, 0.20, 0.28]);
           break;
         case 'cam_box':
-          pushOrientedBox(bMetal, null, wx + nx * 0.05, y, wz + nz * 0.05, right, up, norm, 0.03, 0.03, 0.05, dark);
-          pushOrientedBox(bSolid, null, wx + nx * 0.14, y, wz + nz * 0.14, right, up, norm, 0.055, 0.05, 0.10, white);
-          pushOrientedBox(bMetal, null, wx + nx * 0.25, y, wz + nz * 0.25, right, up, norm, 0.03, 0.03, 0.03, dark);
+          pushCylinderAxis(bMetal, wx + nx * 0.04, y, wz + nz * 0.04, right, up, norm, 0.08, 0.016, 0.016, 10, dark);
+          pushOrientedBox(bMetal, null, wx + nx * 0.14, y, wz + nz * 0.14, right, up, norm, 0.052, 0.048, 0.095, white);
+          pushCylinderAxis(bMetal, wx + nx * 0.25, y, wz + nz * 0.25, right, up, norm, 0.042, 0.032, 0.028, 16, dark);
           break;
         case 'cam_bullet':
-          pushOrientedBox(bMetal, null, wx + nx * 0.04, y, wz + nz * 0.04, right, up, norm, 0.035, 0.035, 0.04, white);
-          pushOrientedBox(bSolid, null, wx + nx * 0.14, y, wz + nz * 0.14, right, up, norm, 0.048, 0.048, 0.11, white);
-          pushOrientedBox(bGlow,  null, wx + nx * 0.255, y, wz + nz * 0.255, right, up, norm, 0.035, 0.035, 0.008, [0.10, 0.14, 0.20]);
+          // Hochdetaillierte Bullet-IP-Kamera mit Wandarm, Zylindergehäuse, Sonnenblende & IR-Optik
+          pushCylinderAxis(bMetal, wx + nx * 0.016, y, wz + nz * 0.016, right, up, norm, 0.032, 0.046, 0.040, 14, white);
+          pushCylinderAxis(bMetal, wx + nx * 0.06, y, wz + nz * 0.06, right, up, norm, 0.07, 0.016, 0.014, 10, [0.76, 0.80, 0.86]);
+          pushCylinderAxis(bMetal, wx + nx * 0.165, y, wz + nz * 0.165, right, up, norm, 0.16, 0.048, 0.046, 18, white);
+          pushOrientedBox(bMetal, null, wx + nx * 0.185, y + 0.050, wz + nz * 0.185, right, up, norm, 0.046, 0.008, 0.10, white);
+          pushCylinderAxis(bSolid, wx + nx * 0.246, y, wz + nz * 0.246, right, up, norm, 0.008, 0.040, 0.040, 16, [0.06, 0.09, 0.14]);
+          pushCylinderAxis(bGlow,  wx + nx * 0.251, y, wz + nz * 0.251, right, up, norm, 0.004, 0.016, 0.016, 12, [0.22, 0.70, 0.98]);
           break;
         case 'cam_ptz':
-          pushCylinderY(bMetal, wx, y - 0.05, y + 0.01, wz, 0.11, 14, white);
-          pushCylinderY(bMetal, wx, y - 0.16, y - 0.05, wz, 0.085, 14, dark);
+          pushCylinderY(bMetal, wx, y - 0.05, y + 0.01, wz, 0.115, 18, white);
+          pushHemisphere(bSmokeGlass, wx, y - 0.05, wz, [1, 0, 0], [0, 0, 1], [0, -1, 0], 0.095, 0.095, 0.095, 6, 18, [0.12, 0.16, 0.24]);
+          pushCylinderY(bSolid, wx, y - 0.11, y - 0.05, wz, 0.048, 14, dark);
           break;
         case 'vss_mon':
-          placeWallBox(0.56, 0.34, 0.04, null, dark, true);
-          pushOrientedBox(bGlow, null, wx + nx * 0.044, y, wz + nz * 0.044, right, up, norm, 0.26, 0.15, 0.006, [0.14, 0.45, 0.65]);
+          placeWallBox(0.56, 0.34, 0.036, null, dark, true);
+          pushOrientedBox(bGlow, null, wx + nx * 0.039, y, wz + nz * 0.039, right, up, norm, 0.26, 0.15, 0.005, [0.14, 0.45, 0.65]);
           break;
         case 'vss_ir':
           placeWallBox(0.14, 0.11, 0.06, null, dark, true);
           pushOrientedBox(bGlow, null, wx + nx * 0.064, y, wz + nz * 0.064, right, up, norm, 0.055, 0.04, 0.008, [0.85, 0.12, 0.18]);
           break;
-        case 'intercom':    placeWallBox(0.18, 0.24, 0.028, 'intercom', white, false); break;
-        case 'sat1':        placeWallBox(0.11, 0.11, 0.022, 'sat1', white, false); break;
-        case 'sat2':        placeWallBox(0.11, 0.11, 0.022, 'sat2', white, false); break;
+        case 'intercom':    placeWallBox(0.18, 0.24, 0.026, 'intercom', white, false); break;
+        case 'sat1':        placeWallBox(0.105, 0.105, 0.022, 'sat1', white, false); break;
+        case 'sat2':        placeWallBox(0.105, 0.105, 0.022, 'sat2', white, false); break;
         case 'msw':
         case 'amp':
-          placeWallBox(0.26, 0.18, 0.06, null, steel, true);
-          pushOrientedBox(bMetal, null, wx + nx * 0.064, y, wz + nz * 0.064, right, up, norm, 0.10, 0.05, 0.008, [0.95, 0.72, 0.12]);
+          placeWallBox(0.26, 0.18, 0.058, null, steel, true);
+          pushOrientedBox(bMetal, null, wx + nx * 0.062, y, wz + nz * 0.062, right, up, norm, 0.10, 0.05, 0.008, [0.95, 0.72, 0.12]);
+          for (var f3 = -3; f3 <= 3; f3++) {
+            pushCylinderY(bMetal, wx + right[0] * (f3 * 0.032) + nx * 0.042, y - 0.11, y - 0.088, wz + right[2] * (f3 * 0.032) + nz * 0.042, 0.006, 8, [0.85, 0.74, 0.26]);
+          }
           break;
         case 'dish':
-          pushOrientedBox(bMetal, null, wx + nx * 0.16, y, wz + nz * 0.16, right, up, norm, 0.03, 0.03, 0.16, grey);
-          pushOrientedBox(bMetal, null, wx + nx * 0.34, y + 0.08, wz + nz * 0.34, right, up, norm, 0.32, 0.36, 0.03, [0.85, 0.87, 0.90]);
+          // Realistische gewölbte SAT-Parabolantenne mit Mastarm & LNB-Feedhorn
+          pushCylinderAxis(bMetal, wx + nx * 0.14, y, wz + nz * 0.14, right, up, norm, 0.28, 0.020, 0.020, 12, steel);
+          pushHemisphere(bMetal, wx + nx * 0.34, y + 0.08, wz + nz * 0.34, right, up, [-nx, 0, -nz], 0.36, 0.40, 0.09, 5, 18, [0.86, 0.89, 0.93]);
+          pushCylinderAxis(bMetal, wx + nx * 0.48, y - 0.05, wz + nz * 0.48, right, up, norm, 0.34, 0.010, 0.010, 8, grey);
+          pushCylinderAxis(bSolid, wx + nx * 0.65, y - 0.01, wz + nz * 0.65, right, up, norm, 0.08, 0.026, 0.020, 12, white);
           break;
         case 'pas':         placeWallBox(0.22, 0.06, 0.04, null, [0.65, 0.82, 0.25], true); break;
 
-        // --- DECKENMODELLE ---
+        // --- ULTRA-REALISTISCHE DECKENMODELLE ---
         case 'ceiling_light':
-          pushCylinderY(bMetal, wx, y - 0.015, y + 0.025, wz, 0.24, 18, [0.84, 0.87, 0.91]);
-          pushCylinderY(bGlow, wx, y - 0.032, y - 0.012, wz, 0.21, 18, [1.0, 0.97, 0.78]);
-          // Sanfter Lichtschein auf dem Fußboden direkt unter der Leuchte
-          var bPool = getBatch(trn, 'lightpool', null, eveningMode ? 0.22 : 0.10, 0.8, 0.0);
-          pushCylinderY(bPool, wx, 0.008, 0.010, wz, 1.15, 18, [1.0, 0.94, 0.72]);
+          // Ultra-schlanke Architektur-LED-Deckenleuchte mit gebürstetem Aluring + Lichthof
+          pushCylinderY(bMetal, wx, y - 0.020, y + 0.016, wz, 0.25, 24, [0.84, 0.87, 0.92]);
+          pushCylinderY(bGlow, wx, y - 0.026, y - 0.014, wz, 0.225, 24, [1.0, 0.97, 0.82]);
+          var bPool = getBatch(trn, 'lightpool', null, eveningMode ? 0.22 : 0.09, 0.8, 0.0);
+          pushCylinderY(bPool, wx, 0.008, 0.010, wz, 1.25, 20, [1.0, 0.94, 0.74]);
           break;
         case 'spot':
-          pushCylinderY(bMetal, wx, y - 0.008, y + 0.015, wz, 0.085, 12, white);
-          pushCylinderY(bGlow, wx, y - 0.016, y - 0.005, wz, 0.06, 12, [1.0, 0.98, 0.84]);
+          pushCylinderY(bMetal, wx, y - 0.010, y + 0.014, wz, 0.088, 16, [0.88, 0.90, 0.94]);
+          pushCylinderY(bSolid, wx, y - 0.013, y - 0.004, wz, 0.068, 16, [0.22, 0.26, 0.32]);
+          pushCylinderY(bGlow, wx, y - 0.015, y - 0.008, wz, 0.052, 16, [1.0, 0.98, 0.86]);
           break;
         case 'detector':
         case 'detector_heat':
-          pushCylinderY(bSolid, wx, y - 0.035, y + 0.015, wz, 0.095, 14, white);
-          pushCylinderY(bSolid, wx, y - 0.055, y - 0.032, wz, 0.072, 14, meta.model === 'detector_heat' ? [0.98, 0.90, 0.84] : [0.92, 0.94, 0.96]);
-          pushCylinderY(bGlow, wx + 0.045, y - 0.062, y - 0.050, wz, 0.014, 8, [1.0, 0.15, 0.15]);
+          // Realistischer gestufter Brandmelder mit Montagesockel, dunkler Rauchkammer + 360°-Alarm-LED!
+          pushCylinderY(bSolid, wx, y - 0.020, y + 0.012, wz, 0.102, 20, white);
+          pushCylinderY(bSolid, wx, y - 0.044, y - 0.018, wz, 0.084, 16, [0.22, 0.25, 0.30]); // Rauchkammer-Schlitze
+          for (var sl = 0; sl < 8; sl++) {
+            var sla = (sl / 8) * Math.PI * 2;
+            pushOrientedBox(bSolid, null, wx + Math.cos(sla) * 0.084, y - 0.031, wz + Math.sin(sla) * 0.084, [Math.cos(sla), 0, Math.sin(sla)], [0, 1, 0], [-Math.sin(sla), 0, Math.cos(sla)], 0.008, 0.013, 0.007, white);
+          }
+          pushCylinderY(bSolid, wx, y - 0.058, y - 0.042, wz, 0.082, 20, meta.model === 'detector_heat' ? [0.98, 0.90, 0.82] : [0.95, 0.96, 0.98]);
+          pushHemisphere(bSolid, wx, y - 0.058, wz, [1, 0, 0], [0, 0, 1], [0, -1, 0], 0.068, 0.068, 0.016, 4, 16, white);
+          pushCylinderY(bGlow, wx + 0.052, y - 0.068, y - 0.054, wz, 0.011, 10, [1.0, 0.14, 0.14]);
           break;
         case 'ap':
-          pushCylinderY(bSolid, wx, y - 0.025, y + 0.015, wz, 0.14, 16, white);
-          pushCylinderY(bGlow, wx, y - 0.034, y - 0.022, wz, 0.055, 14, [0.22, 0.85, 0.55]);
+          // Realistischer Ubiquiti-Style Access Point (abgerundete Kuppel + glühender LED-Ring!)
+          pushCylinderY(bSolid, wx, y - 0.014, y + 0.010, wz, 0.155, 22, white);
+          pushHemisphere(bSolid, wx, y - 0.014, wz, [1, 0, 0], [0, 0, 1], [0, -1, 0], 0.150, 0.150, 0.032, 5, 22, [0.97, 0.98, 1.0]);
+          pushCylinderY(bGlow, wx, y - 0.048, y - 0.042, wz, 0.048, 18, [0.16, 0.84, 0.98]);
+          pushCylinderY(bSolid, wx, y - 0.049, y - 0.041, wz, 0.038, 18, white);
           break;
 
         // --- 3D-STEIGSCHACHT (durchgehend über volle Raumhöhe + 4 farbige Steigleitungen!) ---
@@ -8950,6 +9236,10 @@
               fr, fu, fn, w * 0.5, h * 0.5, d * 0.5, col
             );
           }
+          // Weicher Boden-Kontaktschatten unter jedem Möbelstück für maximale 3D-Tiefe
+          var sHw = ((meta.fw || 1.2) * 0.58), sHd = ((meta.fd || 0.7) * 0.58);
+          function sPt(lx, lz) { return [wx + fr[0] * lx + fn[0] * lz, 0.007, wz + fr[2] * lx + fn[2] * lz]; }
+          pushQuad(bShadow, sPt(-sHw, sHd), sPt(sHw, sHd), sPt(sHw, -sHd), sPt(-sHw, -sHd), [0, 1, 0], [0, 1], [1, 1], [1, 0], [0, 0], [1, 1, 1]);
 
           if (meta.model === 'f_kitchen') {
             // Sockel + weiße Unterschränke + dunkle Arbeitsplatte
@@ -9282,7 +9572,7 @@
     if (eveningMode) {
       gl.clearColor(0.03, 0.05, 0.10, 1.0);
     } else {
-      gl.clearColor(0.08, 0.14, 0.22, 1.0);
+      gl.clearColor(0.11, 0.17, 0.27, 1.0);
     }
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
@@ -9498,7 +9788,7 @@
     mapModal.classList.add('show');
     setTimeout(function () {
       var rect = bigMapCanvas.parentElement.getBoundingClientRect();
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       bigMapCanvas.width = Math.max(260, Math.floor(rect.width * dpr));
       bigMapCanvas.height = Math.max(220, Math.floor(rect.height * dpr));
       ctxBigMap.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -12856,10 +13146,12 @@
       if (selectedWallIdx < 0 || selectedWallIdx >= p.walls.length) return;
       pushUndo();
       p.walls.splice(selectedWallIdx, 1);
+      var removedRm = (typeof pruneOrphanRooms === 'function') ? pruneOrphanRooms(p) : 0;
       selectedWallIdx = -1;
       hideWallQuickBar();
+      syncProjToActiveFloor(p);
       saveState(); sceneDirty = true; updateHeaderAndStats();
-      hudStatus.textContent = 'Wand gelöscht.';
+      hudStatus.textContent = removedRm > 0 ? ('Wand & ' + removedRm + ' offene(r) Raum/Räume entfernt') : 'Wand gelöscht.';
     };
   }
 
@@ -13858,6 +14150,8 @@
     if (inpCh) inpCh.value = Number(roomObj.ceilingH || 2.35).toFixed(2);
     if (chkRf) chkRf.checked = !!roomObj.raisedFloor;
     if (inpRh) inpRh.value = Number(roomObj.raisedFloorH || 0.20).toFixed(2);
+    var bRmDel = document.getElementById('btnRoomDelete');
+    if (bRmDel) bRmDel.style.display = isExisting ? 'inline-flex' : 'none';
     roomModal.classList.add('show');
     setTimeout(function () { roomNameInput.focus(); }, 60);
   }
@@ -13870,6 +14164,23 @@
   document.getElementById('btnRoomCancel').onclick = function () {
     closeRoomModal();
   };
+  var btnRoomDeleteEl = document.getElementById('btnRoomDelete');
+  if (btnRoomDeleteEl) {
+    btnRoomDeleteEl.onclick = function () {
+      if (!pendingRoom || !pendingRoom.isExisting) return;
+      var p = getProj();
+      var idx = p.rooms.indexOf(pendingRoom.obj);
+      if (idx >= 0) {
+        pushUndo();
+        var delName = pendingRoom.obj.name || 'Raum';
+        p.rooms.splice(idx, 1);
+        syncProjToActiveFloor(p);
+        saveState(); sceneDirty = true; updateHeaderAndStats();
+        hudStatus.textContent = '🗑️ Raum „' + delName + '“ gelöscht';
+      }
+      closeRoomModal();
+    };
+  }
   document.getElementById('btnRoomSave').onclick = function () {
     if (!pendingRoom) return;
     var p = getProj();
@@ -23351,7 +23662,21 @@
       if (deleted === 0) {
         var bW = p.walls.length;
         p.walls = p.walls.filter(function (wl) { return distPtToSeg(wx, wy, wl.x1, wl.y1, wl.x2, wl.y2) > 0.30; });
-        deleted += (bW - p.walls.length);
+        var wDel = (bW - p.walls.length);
+        deleted += wDel;
+        if (wDel > 0 && typeof pruneOrphanRooms === 'function') {
+          deleted += pruneOrphanRooms(p);
+        }
+      }
+    }
+    // Direktes Raum-Löschen (Filter „Nur Räume“ ODER Klick ins leere Rauminnere bei „Alles“)
+    if (filter === 'rooms' || (filter === 'all' && deleted === 0)) {
+      for (var ri = (p.rooms || []).length - 1; ri >= 0; ri--) {
+        if (pointInRoom(wx, wy, p.rooms[ri])) {
+          p.rooms.splice(ri, 1);
+          deleted++;
+          break;
+        }
       }
     }
     return deleted;
@@ -23376,7 +23701,7 @@
   function collectHitsInRect(p, rx1, ry1, rx2, ry2, filter) {
     var xMin = Math.min(rx1, rx2), xMax = Math.max(rx1, rx2);
     var yMin = Math.min(ry1, ry2), yMax = Math.max(ry1, ry2);
-    var hits = { devIdx: [], cabIdx: [], trayIdx: [], doorIdx: [], winIdx: [], wallIdx: [], escIdx: [], noteIdx: [] };
+    var hits = { devIdx: [], cabIdx: [], trayIdx: [], doorIdx: [], winIdx: [], wallIdx: [], escIdx: [], noteIdx: [], roomIdx: [] };
 
     if (canEraseKind(filter, 'devices')) {
       (p.devices || []).forEach(function (d, i) { if (isDeviceVisible(d) && ptInRect(d.x, d.y, xMin, yMin, xMax, yMax)) hits.devIdx.push(i); });
@@ -23407,7 +23732,14 @@
       (p.windows || []).forEach(function (wn, i) { if (ptInRect(wn.x, wn.y, xMin, yMin, xMax, yMax)) hits.winIdx.push(i); });
       (p.walls || []).forEach(function (wl, i) { if (segHitsRect(wl.x1, wl.y1, wl.x2, wl.y2, xMin, yMin, xMax, yMax)) hits.wallIdx.push(i); });
     }
-    hits.total = hits.devIdx.length + hits.cabIdx.length + hits.trayIdx.length + hits.doorIdx.length + hits.winIdx.length + hits.wallIdx.length + hits.escIdx.length + hits.noteIdx.length;
+    if (filter === 'rooms' || filter === 'all') {
+      (p.rooms || []).forEach(function (rm, i) {
+        var rcx = rm.center ? rm.center[0] : (rm.x + rm.w * 0.5);
+        var rcy = rm.center ? rm.center[1] : (rm.y + rm.h * 0.5);
+        if (ptInRect(rcx, rcy, xMin, yMin, xMax, yMax)) hits.roomIdx.push(i);
+      });
+    }
+    hits.total = hits.devIdx.length + hits.cabIdx.length + hits.trayIdx.length + hits.doorIdx.length + hits.winIdx.length + hits.wallIdx.length + hits.escIdx.length + hits.noteIdx.length + hits.roomIdx.length;
     return hits;
   }
 
@@ -23428,7 +23760,12 @@
     p.doors = removeByIdxs(p.doors, hits.doorIdx);
     p.windows = removeByIdxs(p.windows, hits.winIdx);
     p.walls = removeByIdxs(p.walls, hits.wallIdx);
-    return hits.total;
+    p.rooms = removeByIdxs(p.rooms, hits.roomIdx);
+    var extraPruned = 0;
+    if (hits.wallIdx.length > 0 && typeof pruneOrphanRooms === 'function') {
+      extraPruned = pruneOrphanRooms(p);
+    }
+    return hits.total + extraPruned;
   }
 
   // 4. UI-Initialisierung für Multi-Löschen, Tür-Leiste & Kategorisierten Kabel-Katalog
@@ -23616,6 +23953,118 @@
         ctx2d.lineWidth = 2;
         ctx2d.beginPath(); ctx2d.arc(bs.x, bs.y, Math.max(14, 0.38 * zoom), 0, Math.PI * 2); ctx2d.fill(); ctx2d.stroke();
         ctx2d.restore();
+      }
+    };
+  })();
+
+
+  // =========================================================================
+  // v3.5.0 MODULE: AUTOMATISCHES RAUM-AUFRÄUMEN BEI WANDLÖSCHUNG & RAUM-LÖSCHEN
+  // =========================================================================
+  function getRoomPerimeterEdges(r) {
+    var edges = [];
+    if (r.poly && r.poly.length >= 3) {
+      for (var i = 0; i < r.poly.length; i++) {
+        var a = r.poly[i], b = r.poly[(i + 1) % r.poly.length];
+        edges.push([a[0], a[1], b[0], b[1]]);
+      }
+    } else {
+      var x1 = r.x, y1 = r.y, x2 = r.x + r.w, y2 = r.y + r.h;
+      edges.push([x1, y1, x2, y1], [x2, y1, x2, y2], [x2, y2, x1, y2], [x1, y2, x1, y1]);
+    }
+    return edges;
+  }
+
+  function isRoomStillEnclosed(r, walls) {
+    if (!walls || walls.length < 3) return false;
+    var edges = getRoomPerimeterEdges(r);
+    var totalSamples = 0, coveredSamples = 0;
+    for (var ei = 0; ei < edges.length; ei++) {
+      var e = edges[ei];
+      var eLen = Math.hypot(e[2] - e[0], e[3] - e[1]);
+      if (eLen < 0.15) continue;
+      // 4 Prüfpunkte entlang jeder Raumkante
+      for (var si = 1; si <= 4; si++) {
+        var f = si / 5;
+        var sx = e[0] + (e[2] - e[0]) * f;
+        var sy = e[1] + (e[3] - e[1]) * f;
+        totalSamples++;
+        var hit = false;
+        for (var wi = 0; wi < walls.length; wi++) {
+          var wl = walls[wi];
+          if (distPtToSeg(sx, sy, wl.x1, wl.y1, wl.x2, wl.y2) < 0.20) { hit = true; break; }
+        }
+        if (hit) coveredSamples++;
+      }
+    }
+    if (totalSamples === 0) return false;
+    // Wenn weniger als 82% des Raumumfangs noch von Wänden umschlossen ist -> Raum ist offen -> entfernen!
+    return (coveredSamples / totalSamples) >= 0.82;
+  }
+
+  function pruneOrphanRooms(p) {
+    if (!p || !Array.isArray(p.rooms) || !p.rooms.length) return 0;
+    var before = p.rooms.length;
+    p.rooms = p.rooms.filter(function (r) { return isRoomStillEnclosed(r, p.walls || []); });
+    return before - p.rooms.length;
+  }
+
+  (function initV35RoomDeleteHooks() {
+    var lastRightWorldV35 = null;
+    canvas2d.addEventListener('contextmenu', function (e) {
+      var sp = getPointerPos(canvas2d, e);
+      lastRightWorldV35 = screenToWorld(sp.x, sp.y);
+    });
+    var bCtxDelRoom = document.getElementById('ctxDeleteRoom');
+    if (bCtxDelRoom) {
+      bCtxDelRoom.onclick = function () {
+        var cm = document.getElementById('cadCtxMenu'); if (cm) cm.classList.remove('show');
+        var p = getProj();
+        if (!lastRightWorldV35 || !p.rooms.length) { hudStatus.textContent = 'Kein Raum an dieser Position.'; return; }
+        for (var i = p.rooms.length - 1; i >= 0; i--) {
+          if (pointInRoom(lastRightWorldV35.x, lastRightWorldV35.y, p.rooms[i])) {
+            pushUndo();
+            var nm = p.rooms[i].name || 'Raum';
+            p.rooms.splice(i, 1);
+            syncProjToActiveFloor(p); saveState(); sceneDirty = true; updateHeaderAndStats();
+            hudStatus.textContent = '🗑️ Raum „' + nm + '“ gelöscht';
+            return;
+          }
+        }
+        hudStatus.textContent = 'Kein Raum an dieser Stelle gefunden.';
+      };
+    }
+
+    // Auch getroffene Räume im Rahmen-Lösch-Werkzeug rot schraffiert markieren
+    var _prevRender2D_v35 = render2D;
+    render2D = function (w, h) {
+      _prevRender2D_v35(w, h);
+      if (tool === 'erase' && dragState && dragState.kind === 'eraseBox' && dragState.moved) {
+        var p = getProj();
+        var hits = collectHitsInRect(p, dragState.x1, dragState.y1, dragState.x2, dragState.y2, eraseFilter);
+        if (hits.roomIdx && hits.roomIdx.length) {
+          ctx2d.save();
+          ctx2d.fillStyle = 'rgba(239, 68, 68, 0.16)';
+          ctx2d.strokeStyle = '#dc2626';
+          ctx2d.lineWidth = 2;
+          hits.roomIdx.forEach(function (idx) {
+            var rm = p.rooms[idx];
+            if (!rm) return;
+            ctx2d.beginPath();
+            if (rm.poly && rm.poly.length >= 3) {
+              rm.poly.forEach(function (pt, k) {
+                var sp = worldToScreen(pt[0], pt[1]);
+                if (k === 0) ctx2d.moveTo(sp.x, sp.y); else ctx2d.lineTo(sp.x, sp.y);
+              });
+              ctx2d.closePath();
+            } else {
+              var tl = worldToScreen(rm.x, rm.y);
+              ctx2d.rect(tl.x, tl.y, rm.w * zoom, rm.h * zoom);
+            }
+            ctx2d.fill(); ctx2d.stroke();
+          });
+          ctx2d.restore();
+        }
       }
     };
   })();

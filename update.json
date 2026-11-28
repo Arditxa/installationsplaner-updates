@@ -1,12 +1,11 @@
 {
-  "version": "3.4.0",
+  "version": "3.5.0",
   "releaseDate": "2026-11-29",
-  "title": "Installationsplaner Pro v3.4.0 – Multi-Löschen, DIN-Türen & Kabel-Katalog",
+  "title": "Installationsplaner Pro v3.5.0 – Ultra-3D-Grafik, Realistische Bauteile & Raum-Löschung",
   "changelog": [
-    "Multi-Lösch-Tool (Rahmen-Auswahl + Wisch-Radierer + Filter für Bauteile/Leitungen/Trassen/Wände)",
-    "Tür-Platzierung repariert: Tür rastet sauber mittig in schmale Flurwände ein (kein Wegspringen nach links/rechts), inkl. Zargen-Scharnier, Breite (0,75–1,80 m) & DIN Links/Rechts",
-    "Neuer unterteilter Kabel-Katalog mit 32 DIN/VDE-Kabeln in 7 Kategorien (NYM-J, NYY-J, E30/E90, BMA, EMA/KNX, Netzwerk/LWL, SAT/PA)",
-    "Leitungs-Beschriftungen bereinigt: nur noch reine Kabelnamen ohne Raum- oder Funktionszusätze"
+    "Automatisches Raum-Aufräumen: Werden Wände eines Raums gelöscht, verschwindet der offene Raum automatisch mit; Räume lassen sich zudem direkt löschen (Lösch-Tool, Rahmen, Rechtsklick & Raum-Menü)",
+    "Ultra-3D-Grafik-Engine: PBR-Beleuchtung mit Fresnel-Reflexionen, Filmic ACES Tone-Mapping, Kontakt-AO, weiche Möbel-Kontaktschatten, 512×512 HD-Texturen & 16× anisotropes Filtering",
+    "Hochdetaillierte 3D-Bauteile: plastische Schuko-Steckdosen mit Topf & Messingbügeln, gewinkelte Schalterwippen, Drehdimmer, Rauchglas-UV/HV mit echten 3D-FI/LS-Hutschienen, 19\"-Rack mit Switch-LEDs, gestufte Brandmelder mit Rauchkammer, transparente Fresnel-Blitzhauben, Dome-/Bullet-Kameras & gewölbte SAT-Schüssel"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/Ar3g6/installationsplaner-updates/refs/heads/main/index.html"
 }
