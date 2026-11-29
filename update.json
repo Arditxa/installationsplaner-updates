@@ -1,12 +1,11 @@
 {
-  "version": "5.2.0",
+  "version": "5.8.0",
   "releaseDate": "2026-11-29",
-  "title": "Installationsplaner Pro v5.2.0 – DIN VDE 0298-4 Verlegearten, 1:1-Verteiler-Beschriftungsstreifen & Schalter-Leuchten-Wirklinien",
+  "title": "Installationsplaner Pro v5.8.0 – Interaktiver 3D-Rundgang & Live-Animationen (Leuchten, Dimmer, HFM-Glasbruch, Prüfgas, Rollläden & BWM)",
   "changelog": [
-    "DIN VDE 0298-4 Verlegearten & Häufungsfaktoren im Verteiler-Assistenten: Verlegeart (A1, A2, B1, B2, C, E) und Bündelungs-/Häufungsfaktor (1× bis 9×, f_H = 1,00 bis 0,50) je Stromkreis wählbar mit automatischer I_n ≤ I_Z-Prüfung, 1-Klick-Querschnittsoptimierung (ΔU ≤ 3 % & I_Z) und Integration im Plan-Qualitätscheck",
-    "Druckbare 1:1-Verteiler-Beschriftungsstreifen (17,5 mm TE-Raster nach DIN 43880): Maßstabsgetreue Etiketten pro Hutschienen-Reihe mit Farbkodierung (FI/LS/SPD/AFDD/HS), Kreis-Bezeichnung, Sicherung, Phase, Schnittmarken und 100-mm-Kontrollmaßstab zum direkten Ausdrucken und Einlegen in die Schranktür",
-    "Schalter-Leuchten-Wirklinien (DIN EN 60617): Neues Werkzeug „🔗 Wirklinie“ (+ Schnellbutton an jedem Schalter & 1-Klick-Raum-Auto-Verknüpfung) zeichnet gestrichelte Wirklinien mit Schaltkreis-Buchstaben (a, b, c…) in 2D, PDF/Druck und AutoCAD-DXF",
-    "Gezieltes Schalten im 3D-Rundgang: Lichtschalter mit zugewiesenen Wirklinien schalten im 3D-Rundgang jetzt exakt ihre verknüpften Leuchten (Kreis a, b, c) statt pauschal den gesamten Raum"
+    "Interaktive Beleuchtung, Drehdimmer & Wirklinien-Animation: Lichtschalter kippen sichtbar ihre 3D-Wippe + Orientierungs-LED, Drehdimmer dimmen stufenweise (100 % / 60 % / 25 % / AUS) mit drehendem 3D-Knopf, volumetrischen 3D-Lichtkegeln, weichem Auf-/Abdimmen im WebGL-Shader und leuchtender Impulswelle vom Schalter zu den geschalteten Leuchten",
+    "Realistische Handfeuermelder- (HFM/NAM) & Brandfall-Simulation: Beim Einschlagen eines HFM zerspringt die 3D-Glasscheibe mit fliegenden Glassplittern & Sound, der Druckknopf rastet ein, die Alarm-LED blinkt, echtes rotes 3D-Stroboskoplicht & Sirenen-Schallwellen animieren im Raum, offene FSA-Brandschutztüren fallen sanft zu, RWA-Lichtkuppeln klappen nach oben auf und BMZ/FAT wechseln auf rotes Live-Alarm-Display",
+    "Rauch-/Wärmemelder-Prüfgas, Bewegungsmelder-Automatik, Rollläden, EMA & Wallbox: Melder per Klick mit animierter Rauchwolke testen, Bewegungsmelder schalten Raumlicht beim Vorbeigehen automatisch ein (15 s Nachlauf), Jalousieschalter fahren 3D-Rollläden an Fenstern animiert hoch/runter, Türen schwingen sanft, EMA lässt sich scharf/unscharf schalten (Alarm bei Türöffnung) und Wallboxen zeigen animierten 11-kW-Ladepuls — inkl. Web-Audio-Effektsounds & Geh-Wippen"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/Ar3g6/installationsplaner-updates/refs/heads/main/index.html"
 }
