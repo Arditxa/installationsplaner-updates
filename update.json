@@ -1,13 +1,12 @@
 {
-  "version": "5.0.0",
+  "version": "5.2.0",
   "releaseDate": "2026-11-29",
-  "title": "Installationsplaner Pro v5.0.0 – Vollständiges DIN/VDE-Normen-Update 2026 (Phase 1–3)",
+  "title": "Installationsplaner Pro v5.2.0 – DIN VDE 0298-4 Verlegearten, 1:1-Verteiler-Beschriftungsstreifen & Schalter-Leuchten-Wirklinien",
   "changelog": [
-    "Symbole DIN EN 60617 & BHE 06/2023 korrigiert: Schuko-Steckdosen mit offenem Halbkreis ---|( (2D & DXF), Sicherheitsleuchte ohne 'EX', Wandleuchte mit Wandbalken, Brandschott S90, Wallbox, Thermostat, blauer Hausalarm-Druckknopfmelder (RAL 5005) & Adernziffer ab 6 Adern",
-    "Feuerwehr-Laufkarten (DIN 14675-1:2020-01): Grüner Angriffsweg mit grünen Pfeilen, Gelb/Rot/Blau-Reiterkodierung, gelbes Dreieck für verdeckte Melder (Zwischendecke/Doppelboden) & schematischer Geschoss-/Treppenschnitt auf der Vorderseite",
-    "Rechenformeln & Stadt-TABs kalibriert: Spannungsfall bei 70 °C (γ = 46,8) + Wallbox GF = 1,0, Lux-Heatmap nach Lambert (cos² θ / d²) mit Wand-Verdeckung & U_0-Gleichmäßigkeit, BMA nach DIN VDE 0833-2 Tab. 2 inkl. Raumhöhe & ASR-Bohrungen, korrigierte TABs für Frankfurt (orange RKL) & Augsburg (ohne 'FIZ'), DIN 18065 Treppen (59–65 cm) & strangweise ASR-A2.3-Fluchtwege",
-    "Pflichtnormen 2025/2026 integriert: Bad-Schutzbereiche 0/1/2 (DIN VDE 0100-701:2025-06) als 2D-Overlay & Prüfung, VDE-AR-N 4100:2026 / § 14a EnWG Dauerstrom-Check, MLAR F90/S90-Durchdringungsprüfung, EN 50173 90-m-LAN-Limit, TT-Netz ≤ 200 ms im VDE-0100-600-Protokoll, IEC 81346-2 BMK (-QBA/-FAD/-FBA) & DIN EN ISO 7200 Plankopf",
-    "Profi-Schnittstellen: GAEB DA XML 3.3 Export (.x83) direkt aus dem LV-Kalkulator, AutoCAD-DXF mit echten BLOCKS-Definitionen, DIN EN IEC 62676-4:2026 Pixeldichte-Zonen (250/125/40 px/m) in 2D-Kamera-Kegeln & LV-Excel-Bugfix"
+    "DIN VDE 0298-4 Verlegearten & Häufungsfaktoren im Verteiler-Assistenten: Verlegeart (A1, A2, B1, B2, C, E) und Bündelungs-/Häufungsfaktor (1× bis 9×, f_H = 1,00 bis 0,50) je Stromkreis wählbar mit automatischer I_n ≤ I_Z-Prüfung, 1-Klick-Querschnittsoptimierung (ΔU ≤ 3 % & I_Z) und Integration im Plan-Qualitätscheck",
+    "Druckbare 1:1-Verteiler-Beschriftungsstreifen (17,5 mm TE-Raster nach DIN 43880): Maßstabsgetreue Etiketten pro Hutschienen-Reihe mit Farbkodierung (FI/LS/SPD/AFDD/HS), Kreis-Bezeichnung, Sicherung, Phase, Schnittmarken und 100-mm-Kontrollmaßstab zum direkten Ausdrucken und Einlegen in die Schranktür",
+    "Schalter-Leuchten-Wirklinien (DIN EN 60617): Neues Werkzeug „🔗 Wirklinie“ (+ Schnellbutton an jedem Schalter & 1-Klick-Raum-Auto-Verknüpfung) zeichnet gestrichelte Wirklinien mit Schaltkreis-Buchstaben (a, b, c…) in 2D, PDF/Druck und AutoCAD-DXF",
+    "Gezieltes Schalten im 3D-Rundgang: Lichtschalter mit zugewiesenen Wirklinien schalten im 3D-Rundgang jetzt exakt ihre verknüpften Leuchten (Kreis a, b, c) statt pauschal den gesamten Raum"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/Ar3g6/installationsplaner-updates/refs/heads/main/index.html"
 }
