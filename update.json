@@ -1,12 +1,12 @@
 {
-  "version": "3.7.0",
+  "version": "4.0.0",
   "releaseDate": "2026-11-29",
-  "title": "Installationsplaner Pro v3.7.0 – Automatische Treppenlöcher & Deckenöffnungen",
+  "title": "Installationsplaner Pro v4.0.0 – DIN 406 Maßketten, BMA-Sondertechnik (RL/ASR), Layer-Manager & Revisionswolken",
   "changelog": [
-    "Echtes 3D-Treppenloch in der oberen Etage: Geschossdecke, Bodenbelag, Doppelboden und Zwischendecke werden an jeder Treppe (U-, L-, Gerade- & Wendeltreppe, beliebig gedreht) automatisch ausgeschnitten",
-    "Nahtloser Geschossanschluss: Treppen steigen exakt bis zur Oberkante des oberen Geschosses (2,95 m) inkl. Deckenkanten-Laibung und passender Absturzsicherung / Treppenloch-Geländer (Austritt bleibt frei)",
-    "Einzel-Etagen-3D & Rundgang: Auf der oberen Etage siehst du direkt durch das offene Treppenloch hinunter auf die ankommende Treppe und kannst nach unten absteigen",
-    "2D-Plan & PDF-Druck: Auf der oberen Etage wird automatisch das offene DIN-1356-Treppenloch mit durchscheinenden Stufen und Hinweis (z. B. „⬇ Treppenloch (EG)“) angezeigt"
+    "Dauerhafte Maßketten nach DIN 406: Frei platzierbare Innen-, Außen- und Achsmaßketten mit automatischem Fang an Wandecken, Türen, Fenstern und Bauteilen — bleiben dauerhaft im Plan und werden sauber in PDF/Druck sowie AutoCAD-DXF (Layer ARCH_MASSE) exportiert",
+    "BMA-Sondertechnik (RL-Strahl & ASR-Rohrnetz): Sichtbare Infrarot-Strahllinie zwischen linearem Rauchmelder (RL) und Reflektor (RLR) mit automatischer Hindernisprüfung (Wände, Stützen, Schränke) + zeichnbare ASR-Ansaugrohrnetze (Ø 25/32 mm) mit automatischen Ansaugbohrungen (Kl. A/B/C) in 2D, 3D, PDF & DXF",
+    "Layer-Manager: 11 Ebenen (Wände, Räume, Möbel, Maße, Trassen, Kabel, Elektro, BMA, EMA, Netzwerk/SAT, Notizen/Revisionen) gezielt ein-/ausblenden oder gegen Verschieben & Löschen sperren — inkl. Schnell-Presets („Fokus Technik“ & „Fokus Baustellen-Doku“)",
+    "Revisionswolken (Baustellen-Doku): Rote CAD-Revisionswolken mit echten Bogen-Konturen, DIN-Revisionsdreieck, Index (Rev. A–E), Änderungsbeschreibung & Datum — voll editierbar sowie im PDF-Druck und AutoCAD-DXF (Layer REVISIONEN) enthalten"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/Ar3g6/installationsplaner-updates/refs/heads/main/index.html"
 }
