@@ -1,12 +1,13 @@
 {
-  "version": "4.0.0",
+  "version": "5.0.0",
   "releaseDate": "2026-11-29",
-  "title": "Installationsplaner Pro v4.0.0 – DIN 406 Maßketten, BMA-Sondertechnik (RL/ASR), Layer-Manager & Revisionswolken",
+  "title": "Installationsplaner Pro v5.0.0 – Vollständiges DIN/VDE-Normen-Update 2026 (Phase 1–3)",
   "changelog": [
-    "Dauerhafte Maßketten nach DIN 406: Frei platzierbare Innen-, Außen- und Achsmaßketten mit automatischem Fang an Wandecken, Türen, Fenstern und Bauteilen — bleiben dauerhaft im Plan und werden sauber in PDF/Druck sowie AutoCAD-DXF (Layer ARCH_MASSE) exportiert",
-    "BMA-Sondertechnik (RL-Strahl & ASR-Rohrnetz): Sichtbare Infrarot-Strahllinie zwischen linearem Rauchmelder (RL) und Reflektor (RLR) mit automatischer Hindernisprüfung (Wände, Stützen, Schränke) + zeichnbare ASR-Ansaugrohrnetze (Ø 25/32 mm) mit automatischen Ansaugbohrungen (Kl. A/B/C) in 2D, 3D, PDF & DXF",
-    "Layer-Manager: 11 Ebenen (Wände, Räume, Möbel, Maße, Trassen, Kabel, Elektro, BMA, EMA, Netzwerk/SAT, Notizen/Revisionen) gezielt ein-/ausblenden oder gegen Verschieben & Löschen sperren — inkl. Schnell-Presets („Fokus Technik“ & „Fokus Baustellen-Doku“)",
-    "Revisionswolken (Baustellen-Doku): Rote CAD-Revisionswolken mit echten Bogen-Konturen, DIN-Revisionsdreieck, Index (Rev. A–E), Änderungsbeschreibung & Datum — voll editierbar sowie im PDF-Druck und AutoCAD-DXF (Layer REVISIONEN) enthalten"
+    "Symbole DIN EN 60617 & BHE 06/2023 korrigiert: Schuko-Steckdosen mit offenem Halbkreis ---|( (2D & DXF), Sicherheitsleuchte ohne 'EX', Wandleuchte mit Wandbalken, Brandschott S90, Wallbox, Thermostat, blauer Hausalarm-Druckknopfmelder (RAL 5005) & Adernziffer ab 6 Adern",
+    "Feuerwehr-Laufkarten (DIN 14675-1:2020-01): Grüner Angriffsweg mit grünen Pfeilen, Gelb/Rot/Blau-Reiterkodierung, gelbes Dreieck für verdeckte Melder (Zwischendecke/Doppelboden) & schematischer Geschoss-/Treppenschnitt auf der Vorderseite",
+    "Rechenformeln & Stadt-TABs kalibriert: Spannungsfall bei 70 °C (γ = 46,8) + Wallbox GF = 1,0, Lux-Heatmap nach Lambert (cos² θ / d²) mit Wand-Verdeckung & U_0-Gleichmäßigkeit, BMA nach DIN VDE 0833-2 Tab. 2 inkl. Raumhöhe & ASR-Bohrungen, korrigierte TABs für Frankfurt (orange RKL) & Augsburg (ohne 'FIZ'), DIN 18065 Treppen (59–65 cm) & strangweise ASR-A2.3-Fluchtwege",
+    "Pflichtnormen 2025/2026 integriert: Bad-Schutzbereiche 0/1/2 (DIN VDE 0100-701:2025-06) als 2D-Overlay & Prüfung, VDE-AR-N 4100:2026 / § 14a EnWG Dauerstrom-Check, MLAR F90/S90-Durchdringungsprüfung, EN 50173 90-m-LAN-Limit, TT-Netz ≤ 200 ms im VDE-0100-600-Protokoll, IEC 81346-2 BMK (-QBA/-FAD/-FBA) & DIN EN ISO 7200 Plankopf",
+    "Profi-Schnittstellen: GAEB DA XML 3.3 Export (.x83) direkt aus dem LV-Kalkulator, AutoCAD-DXF mit echten BLOCKS-Definitionen, DIN EN IEC 62676-4:2026 Pixeldichte-Zonen (250/125/40 px/m) in 2D-Kamera-Kegeln & LV-Excel-Bugfix"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/Ar3g6/installationsplaner-updates/refs/heads/main/index.html"
 }

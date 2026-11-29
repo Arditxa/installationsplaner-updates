@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Installationsplaner Pro v4.0.0 – PC Desktop Edition</title>
+  <title>Installationsplaner Pro v5.0.0 – PC Desktop Edition</title>
   <style>
     :root {
       --bg: #070c14;
@@ -5164,6 +5164,7 @@
             <button id="btnToggleBmaRadii" class="menu-item">🎯 BMA-Radien (0833-2)</button>
             <button id="btnToggleEmaCones" class="menu-item">🛡️ EMA- &amp; Video-Kegel</button>
             <button id="btnToggleLuxHeatmap" class="menu-item">💡 Lux-Heatmap (2D)</button>
+            <button id="btnToggleBathZones" class="menu-item">🚿 Bad-Schutzbereiche (0100-701)</button>
             <div class="menu-divider"></div>
             <div class="menu-sec-lbl">3D-Visualisierung</div>
             <button id="btnToggleLighting" class="menu-item">☀️ Tag/Abend</button>
@@ -6561,6 +6562,7 @@
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" id="btnLvPrint" class="primary">🖨️ Angebot / LV drucken (PDF)</button>
         <button type="button" id="btnLvCsv" style="border-color:#15803d; color:#86efac;">📊 LV &amp; Kalkulation Excel (.xlsx)</button>
+        <button type="button" id="btnLvGaeb" style="border-color:#0284c7; color:#bae6fd;" title="Deutscher Ausschreibungsstandard GAEB DA XML 3.3 (Phase X83) exportieren">📄 GAEB DA XML 3.3 (.x83)</button>
         <button type="button" id="btnLvDone">Schließen</button>
       </div>
     </div>
@@ -7520,7 +7522,7 @@
 
 <div class="v30-debug-banner" id="v30DebugBanner" role="region" aria-label="Debug-Konsole">
   <div class="v30-debug-head">
-    <span>🐞 Debug-Konsole (v4.0.0)</span>
+    <span>🐞 Debug-Konsole (v5.0.0)</span>
     <span id="v30DebugMeta" style="font-weight:600; color:#fca5a5;"></span>
   </div>
   <pre id="v30DebugLog" style="white-space:pre-wrap; word-break:break-word;"></pre>
@@ -7597,10 +7599,10 @@
       fblRgb: [1.0, 0.14, 0.14],
       flkFormat: 'DIN A3 laminiert (farbig, Übersicht + Geschoss)',
       ueType: 'Zweiweg-ÜE (IP + Mobilfunk) an ILS Augsburg',
-      fbfFatHeight: '1,40 – 1,60 m am Erstzugang (FIZ)',
+      fbfFatHeight: '0,80 – 1,80 m am Erstzugang (TAB Augsburg: KEIN Begriff „FIZ“/„FKT“!)',
       maxDetectorsGroup: 32,
       e30Required: true,
-      notes: 'Erstzugang mit roter Blitzleuchte, FSD Kl. 3 + FSE, FIZ mit FBF/FAT & DIN-A3-Laufkartenkasten; Funktionserhalt E30 für Alarmierung & ÜE.',
+      notes: 'TAB Augsburg (04/2023): Rote Kennleuchte, FSD Kl. 3 + FSE, DIN-A3-Laufkartenkasten (Anhang K), Funktionserhalt E30. Achtung: Beschriftung „FIZ“/„FKT“ ist unzulässig; in Tiefgaragen (§ 16 GaStellV) WMD vorsehen.',
       required: ['bmz', 'fbf', 'fat', 'fsd', 'fse', 'flk', 'ue', 'fbl', 'mcp', 'siren', 'smoke']
     },
     muenchen: {
@@ -7653,14 +7655,14 @@
       authority: 'Branddirektion Frankfurt am Main',
       fsdClass: 'FSD Klasse 3 (mit FSE & Umwehrungsüberwachung)',
       fseRequired: true,
-      fblColor: 'Rot (außen über Feuerwehrzugang)',
-      fblRgb: [1.0, 0.14, 0.14],
-      flkFormat: 'DIN A3 (farbig, in abschließbarem Kasten)',
-      ueType: 'Zweiweg-ÜE an Zentrale Leitstelle Frankfurt',
-      fbfFatHeight: '1,50 m im FIZ + Beschilderung',
+      fblColor: 'Orange Rundumkennleuchte 230 V (Hauptzugang) / Gelbe FBL 24 V (Nebenzugang)',
+      fblRgb: [1.0, 0.56, 0.08],
+      flkFormat: 'DIN A3 / A4 nach Objektfestlegung (LED-Anzeige ab 16 hoch / 21 quer)',
+      ueType: 'Zweiweg-ÜE an Zentrale Leitstelle Frankfurt (1,40 m ± 20 cm)',
+      fbfFatHeight: '1,40 – 1,60 m am Feuerwehrzugang + Beschilderung',
       maxDetectorsGroup: 32,
       e30Required: true,
-      notes: 'FSD Kl. 3 + FSE, rotes Laufkartendepot DIN A3, FAT + FBF getrennt ablesbar, rote Außen-Kennleuchte, Parallelanzeigen über verschlossenen Räumen.',
+      notes: 'TAB Frankfurt (01/2022): Orangefarbene 230-V-RKL am Hauptzugang (gelbe Blitzleuchte an Nebenzugängen), FSD Kl. 3 + FSE, Laufkartenformat objektbezogen, LED-Gruppeneinzelanzeige ab 16/21 Karten, Parallelanzeigen über verschlossenen Räumen.',
       required: ['bmz', 'fbf', 'fat', 'fsd', 'fse', 'flk', 'ue', 'fbl', 'mcp', 'siren', 'pa_bma', 'smoke']
     },
     koeln: {
@@ -7804,6 +7806,7 @@
 
     // Handmelder, Anzeigen & Signalgeber (BHE)
     { id: 'mcp',          gw: 'bma', sub: '🚨 Handmelder, Signalgeber & FSA',      bhe: 'NAM',  name: 'Handfeuermelder (NAM / HFM)',         din: 'BHE NAM / DIN 14675',power: 15,  cab: 'J-Y(St)Y 2x2x0,8',    h: 1.40, mount: 'wall',    color: '#ef4444', model: 'mcp' },
+    { id: 'mcp_blue',     gw: 'bma', sub: '🚨 Handmelder, Signalgeber & FSA',      bhe: 'DKM',  name: 'Hausalarm-Druckknopfmelder (Blau)',   din: 'DIN VDE 0833-2 (RAL 5005)', power: 10, cab: 'J-Y(St)Y 2x2x0,8', h: 1.40, mount: 'wall', color: '#2563eb', model: 'mcp' },
     { id: 'siren',        gw: 'bma', sub: '🚨 Handmelder, Signalgeber & FSA',      bhe: 'Sr',   name: 'Sirene / Akust. Signalgeber (Sr)',    din: 'BHE Sr / EN 54-3',   power: 25,  cab: 'FE180/E30 2x1,5',     h: 2.25, mount: 'wall',    color: '#f87171', model: 'siren' },
     { id: 'strobe',       gw: 'bma', sub: '🚨 Handmelder, Signalgeber & FSA',      bhe: 'SO',   name: 'Optischer Signalgeber / Blitz (SO)',  din: 'BHE SO / EN 54-23',  power: 20,  cab: 'FE180/E30 2x1,5',     h: 2.25, mount: 'wall',    color: '#fb7185', model: 'strobe' },
     { id: 'pa_bma',       gw: 'bma', sub: '🚨 Handmelder, Signalgeber & FSA',      bhe: 'MA',   name: 'Externe Melderanzeige (MA / PA)',     din: 'BHE MA / DIN 14675', power: 5,   cab: 'J-Y(St)Y 2x2x0,8',    h: 2.22, mount: 'wall',    color: '#f87171', model: 'pa_bma' },
@@ -11132,18 +11135,15 @@
   function parseCableCoreInfo(cab) {
     var txt = String((cab && cab.label) || '') + ' ' + String((cab && cab.tag) || '');
     var gw = (cab && cab.gw) || 'elektro';
-    var m5 = txt.match(/\b5\s*[x×]\s*[\d,]+/i);
-    if (m5) return { cores: 5, hasPeN: true };
-    var m4 = txt.match(/\b4\s*[x×]\s*2\s*[x×]/i);
-    if (m4) return { cores: 4, hasPeN: false };
-    var m3 = txt.match(/\b3\s*[x×]\s*[\d,]+/i);
-    if (m3) return { cores: 3, hasPeN: true };
-    var m2p = txt.match(/\b2\s*[x×]\s*2\s*[x×]/i);
-    if (m2p) return { cores: 4, hasPeN: false };
-    var m2 = txt.match(/\b2\s*[x×]\s*[\d,]+/i);
-    if (m2) return { cores: 2, hasPeN: false };
+    var mPairs = txt.match(/\b(\d+)\s*[x×]\s*2\s*[x×]\s*[\d,]+/i);
+    if (mPairs) return { cores: parseInt(mPairs[1], 10) * 2, hasPeN: false };
+    var mN = txt.match(/\b(\d+)\s*[x×]\s*[\d,]+/i);
+    if (mN) {
+      var nc = parseInt(mN[1], 10);
+      return { cores: nc, hasPeN: (gw === 'elektro' && nc >= 3) };
+    }
     if (gw === 'elektro') return { cores: 3, hasPeN: true };
-    if (gw === 'bma' || gw === 'ema') return { cores: 2, hasPeN: false };
+    if (gw === 'bma' || gw === 'ema') return { cores: 4, hasPeN: false };
     return { cores: 0, hasPeN: false };
   }
 
@@ -11164,19 +11164,23 @@
     ctx.fillStyle = col;
     ctx.lineWidth = Math.max(1.0, 1.15 * (scalePx || 1));
     ctx.lineCap = 'round';
-    var n = Math.min(5, cores);
-    for (var i = 0; i < n; i++) {
-      var ox = (i - (n - 1) * 0.5) * sp;
-      // Schrägstrich (von links-unten nach rechts-oben)
-      var x1 = ox - tkH * 0.35, y1 = tkH * 0.65;
-      var x2 = ox + tkH * 0.35, y2 = -tkH * 0.65;
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      if (hasPeN && i === 0) {
-        // PE-Schutzleiter: kurzer Querstrich (T) am oberen Ende (S. 93)
-        ctx.beginPath(); ctx.moveTo(x2 - tkH * 0.32, y2 - tkH * 0.10); ctx.lineTo(x2 + tkH * 0.32, y2 + tkH * 0.10); ctx.stroke();
-      } else if (hasPeN && i === 1) {
-        // Neutralleiter N: gefüllter Punkt am oberen Ende (S. 93)
-        ctx.beginPath(); ctx.arc(x2, y2, Math.max(1.3, 1.55 * (scalePx || 1)), 0, Math.PI * 2); ctx.fill();
+    if (cores > 5) {
+      // DIN EN 60617: ab 6 Adern einzelner Schrägstrich + Adernziffer
+      ctx.beginPath(); ctx.moveTo(-tkH * 0.42, tkH * 0.68); ctx.lineTo(tkH * 0.42, -tkH * 0.68); ctx.stroke();
+      ctx.font = 'bold ' + Math.max(7.5, Math.round(8.2 * (scalePx || 1))) + 'px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(String(cores), 0, -tkH * 0.78);
+    } else {
+      for (var i = 0; i < cores; i++) {
+        var ox = (i - (cores - 1) * 0.5) * sp;
+        var x1 = ox - tkH * 0.35, y1 = tkH * 0.65;
+        var x2 = ox + tkH * 0.35, y2 = -tkH * 0.65;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        if (hasPeN && i === 0) {
+          ctx.beginPath(); ctx.moveTo(x2 - tkH * 0.32, y2 - tkH * 0.10); ctx.lineTo(x2 + tkH * 0.32, y2 + tkH * 0.10); ctx.stroke();
+        } else if (hasPeN && i === 1) {
+          ctx.beginPath(); ctx.arc(x2, y2, Math.max(1.3, 1.55 * (scalePx || 1)), 0, Math.PI * 2); ctx.fill();
+        }
       }
     }
     ctx.restore();
@@ -11196,23 +11200,29 @@
     c.lineJoin = 'round';
 
     if (type === 'sd' || type === 'sd2' || type === 'sd3' || type === 'sd_ip44' || type === 'cee') {
+      // DIN EN 60617-11 (v5.0.0 normkorrekt): offener Halbkreis ---|( vom Wand-Stiel weg in den Raum + tangentialer PE-Strich
       if (type === 'sd2') {
-        // Zweifachsteckdose (DIN EN 60617 S. 93): zwei Halbkreise nebeneinander mit gemeinsamem PE-Strich
-        var sr = r * 0.56;
+        var sr = r * 0.52;
+        var cx2 = r * 0.42;
         c.beginPath();
-        c.arc(0, -sr, sr, -Math.PI / 2, Math.PI / 2);
+        c.arc(cx2, -sr, sr, Math.PI * 0.5, Math.PI * 1.5);
         c.stroke();
         c.beginPath();
-        c.arc(0, sr, sr, -Math.PI / 2, Math.PI / 2);
+        c.arc(cx2, sr, sr, Math.PI * 0.5, Math.PI * 1.5);
         c.stroke();
         c.beginPath();
-        c.moveTo(0, -sr * 2.15); c.lineTo(0, sr * 2.15);
-        c.moveTo(-r * 0.78, 0); c.lineTo(0, 0);
+        c.moveTo(cx2 - sr, -sr * 2.05); c.lineTo(cx2 - sr, sr * 2.05);
+        c.moveTo(-r * 0.92, 0); c.lineTo(cx2 - sr, 0);
         c.stroke();
       } else {
-        // Einfachsteckdose mit Schutzkontakt (Basis für sd, sd3, sd_ip44, cee)
-        c.beginPath(); c.arc(0, 0, r * 0.82, -Math.PI / 2, Math.PI / 2); c.stroke();
-        c.beginPath(); c.moveTo(0, -r * 1.08); c.lineTo(0, r * 1.08); c.moveTo(-r * 0.82, 0); c.lineTo(0, 0); c.stroke();
+        var radS = r * 0.72;
+        var cxS = r * 0.50;
+        var apexX = cxS - radS;
+        c.beginPath(); c.arc(cxS, 0, radS, Math.PI * 0.5, Math.PI * 1.5); c.stroke();
+        c.beginPath();
+        c.moveTo(apexX, -radS * 1.25); c.lineTo(apexX, radS * 1.25); // PE-Schutzkontakt tangential am Scheitel
+        c.moveTo(-r * 0.95, 0); c.lineTo(apexX, 0);                 // Wand-Anschlussstiel
+        c.stroke();
         if (type === 'sd3' || type === 'cee' || type === 'sd_ip44') {
           c.save();
           if (rot) c.rotate(-rot);
@@ -11395,11 +11405,71 @@
       c.moveTo(-r * 0.76, r * 0.86); c.lineTo(-r * 0.54, r * 0.86);
       c.stroke();
     } else if (type === 'light' || type === 'spot' || type === 'wlight') {
-      var lr = type === 'spot' ? r * 0.68 : r * 0.90;
-      if (isPaper) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, 0, lr, 0, Math.PI * 2); c.fill(); }
-      c.beginPath(); c.arc(0, 0, lr, 0, Math.PI * 2); c.stroke();
+      var lr = type === 'spot' ? r * 0.66 : r * 0.84;
+      var oxL = (type === 'wlight') ? r * 0.30 : 0;
+      if (type === 'wlight') {
+        // DIN EN 60617 Wandleuchte: Wand-Basislinie + Auslegerstrich + Leuchten-X
+        c.beginPath();
+        c.moveTo(-r * 0.95, -r * 0.65); c.lineTo(-r * 0.95, r * 0.65);
+        c.moveTo(-r * 0.95, 0); c.lineTo(oxL - lr, 0);
+        c.stroke();
+      }
+      if (isPaper) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(oxL, 0, lr, 0, Math.PI * 2); c.fill(); }
+      c.beginPath(); c.arc(oxL, 0, lr, 0, Math.PI * 2); c.stroke();
       var d = lr * 0.71;
-      c.beginPath(); c.moveTo(-d, -d); c.lineTo(d, d); c.moveTo(d, -d); c.lineTo(-d, d); c.stroke();
+      c.beginPath(); c.moveTo(oxL - d, -d); c.lineTo(oxL + d, d); c.moveTo(oxL + d, -d); c.lineTo(oxL - d, d); c.stroke();
+    } else if (type === 'notlicht') {
+      // DIN EN 60617-11 Sicherheits-/Rettungszeichenleuchte (KEIN "EX"-Kreis!): Kasten + gefüllter Quadrant + Pfeil
+      if (rot) c.rotate(-rot);
+      var nw = r * 1.15, nh = r * 0.72;
+      c.fillStyle = '#ffffff';
+      c.fillRect(-nw, -nh, nw * 2, nh * 2);
+      c.fillStyle = '#15803d';
+      c.fillRect(-nw, -nh, nw, nh * 2);
+      c.strokeStyle = '#15803d'; c.lineWidth = Math.max(1.4, r * 0.14);
+      c.strokeRect(-nw, -nh, nw * 2, nh * 2);
+      c.fillStyle = '#ffffff';
+      c.font = 'bold ' + Math.max(5.8, Math.round(r * 0.54)) + 'px sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('SL', -nw * 0.48, 0.5);
+      c.fillStyle = '#15803d';
+      c.fillText('→', nw * 0.50, 0.5);
+    } else if (type === 'brandschott') {
+      // DIN 4102-9 Brandschott S90: Rechteck diagonal geteilt + S90
+      if (rot) c.rotate(-rot);
+      var bw9 = r * 1.12, bh9 = r * 0.72;
+      c.fillStyle = '#ffffff'; c.fillRect(-bw9, -bh9, bw9 * 2, bh9 * 2);
+      c.fillStyle = 'rgba(220, 38, 38, 0.28)';
+      c.beginPath(); c.moveTo(-bw9, -bh9); c.lineTo(bw9, -bh9); c.lineTo(-bw9, bh9); c.closePath(); c.fill();
+      c.strokeStyle = '#dc2626'; c.lineWidth = Math.max(1.5, r * 0.16);
+      c.strokeRect(-bw9, -bh9, bw9 * 2, bh9 * 2);
+      c.beginPath(); c.moveTo(bw9, -bh9); c.lineTo(-bw9, bh9); c.stroke();
+      c.fillStyle = '#991b1b'; c.font = 'bold ' + Math.max(6, Math.round(r * 0.56)) + 'px sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('S90', 0, 0.5);
+    } else if (type === 'wallbox') {
+      // E-Mobilität Ladestation / Wallbox (DIN VDE 0100-722)
+      if (rot) c.rotate(-rot);
+      c.fillStyle = fillBg;
+      c.fillRect(-r * 0.95, -r * 0.85, r * 1.90, r * 1.70);
+      c.strokeStyle = col; c.strokeRect(-r * 0.95, -r * 0.85, r * 1.90, r * 1.70);
+      c.fillStyle = col; c.font = 'bold ' + Math.max(6, Math.round(r * 0.54)) + 'px sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('EV⚡', 0, 0.5);
+    } else if (type === 'thermo') {
+      // Raumthermostat (DIN EN 60617: Quadrat mit t°)
+      if (rot) c.rotate(-rot);
+      c.fillStyle = fillBg;
+      c.fillRect(-r * 0.82, -r * 0.82, r * 1.64, r * 1.64);
+      c.strokeStyle = col; c.strokeRect(-r * 0.82, -r * 0.82, r * 1.64, r * 1.64);
+      c.fillStyle = col; c.font = 'bold ' + Math.max(6.2, Math.round(r * 0.58)) + 'px sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('t°', 0, 0.5);
+    } else if (type === 'mcp_blue') {
+      // Hausalarm-Druckknopfmelder (RAL 5005 blau – nichtöffentlich)
+      if (rot) c.rotate(-rot);
+      c.fillStyle = '#eff6ff';
+      c.fillRect(-r * 0.88, -r * 0.88, r * 1.76, r * 1.76);
+      c.strokeStyle = '#1d4ed8'; c.lineWidth = Math.max(1.5, r * 0.16);
+      c.strokeRect(-r * 0.88, -r * 0.88, r * 1.76, r * 1.76);
+      c.fillStyle = '#1d4ed8'; c.beginPath(); c.arc(0, 0, r * 0.28, 0, Math.PI * 2); c.fill();
     } else if (type === 'uv' || type === 'hv' || type === 'bmz' || type === 'rack' || type === 'fbf' || type === 'fat' || type === 'fsd' || type === 'fse' || type === 'flk' || type === 'ue' || type === 'bma_str' || type === 'bma_ans' || type === 'bma_fla' || type === 'rwa_z') {
       if (rot) c.rotate(-rot);
       c.fillStyle = isPaper ? '#ffffff' : 'rgba(15, 23, 42, 0.82)';
@@ -12081,41 +12151,50 @@
       };
     }
 
-    var radius = 6.7, areaMax = 80, normLabel = 'D_H = 6,7 m (A ≤ 80 m²)';
+    var roomH = (fl && fl.roof && fl.roof.enabled && typeof getRoofRidgeHeight === 'function')
+      ? getRoofRidgeHeight(fl)
+      : ((fl && Number(fl.height)) || 2.65);
+    var pitchD = (fl && fl.roof && fl.roof.enabled) ? (Number(fl.roof.pitchDeg) || 0) : 0;
+    var steepRoof = pitchD > 20;
+    var heightViolation = false;
+    var radius = 6.6, areaMax = 80, normLabel = 'D_H = 6,6 m (A ≤ 80 m²)';
     var isWallMountedDet = (dev.type === 'asr' || dev.type === 'flame');
+
     if (dev.type === 'heat' || dev.type === 'heat_diff') {
       var wTag = dev.type === 'heat_diff' ? 'WMD' : 'WMM';
-      if (roomArea > 30) { radius = 3.3; areaMax = 20; normLabel = wTag + ': D_H = 3,3 m (A > 30 m²)'; }
-      else { radius = 4.1; areaMax = 30; normLabel = wTag + ': D_H = 4,1 m (A ≤ 30 m²)'; }
+      if (roomH > 7.5) { heightViolation = true; normLabel = wTag + ': ⚠ Raumhöhe > 7,5 m unzulässig (VDE 0833-2)'; }
+      if (roomArea > 30) {
+        if (steepRoof) { radius = 5.7; areaMax = 40; normLabel = wTag + ': A_max = 40 m² (Dach >20°, Firstreihe!)'; }
+        else { radius = 3.3; areaMax = 20; normLabel = wTag + ': D_H = 3,3 m (A > 30 m²)'; }
+      } else {
+        radius = 4.1; areaMax = 30; normLabel = wTag + ': D_H = 4,1 m (A ≤ 30 m²)';
+      }
     } else if (dev.type === 'asr') {
-      radius = 7.5; areaMax = 100; normLabel = 'ASR: Ansaugbereich R = 7,5 m (EN 54-20)';
+      // Wenn echte ASR-Ansaugrohre auf dieser Etage gezeichnet sind, übernehmen deren Bohrungen die Abdeckung!
+      var hasPipes = fl && fl.asrPipes && fl.asrPipes.length > 0;
+      radius = hasPipes ? 0.5 : 6.6; areaMax = 80;
+      normLabel = hasPipes ? 'ASR-Zentrale (Abdeckung über Ansaugbohrungen)' : 'ASR: R = 6,6 m (EN 54-20)';
     } else if (dev.type === 'flame') {
       radius = 10.0; areaMax = 150; normLabel = 'FMM (UV/IR): Erfassung R = 10,0 m';
     } else {
-      // smoke / multi / multi_co
       var rTag = dev.type === 'multi_co' ? 'OKW' : (dev.type === 'multi' ? 'OT' : 'RMO');
+      if (roomH > 16.0) { heightViolation = true; normLabel = rTag + ': ⚠ Raumhöhe > 16 m unzulässig'; }
       if (room && minRoomDim <= 3.05 && Math.max(room.w, room.h) >= 4.0) {
         radius = 7.5; areaMax = 80; normLabel = rTag + ' Flur ≤ 3 m: D_H = 7,5 m';
       } else if (roomArea > 80) {
-        radius = 5.8; areaMax = 60; normLabel = rTag + ': D_H = 5,8 m (A > 80 m²)';
+        // DIN VDE 0833-2:2022-06 Tabelle 2 (exakt nach Raumhöhe & Dachneigung > 20°)
+        if (roomH > 12.0) { radius = 8.0; areaMax = 120; normLabel = rTag + ' (12–16 m): A ≤ 120 m²'; }
+        else if (roomH > 6.0) { radius = 6.6; areaMax = 80; normLabel = rTag + ' (6–12 m): A ≤ 80 m²'; }
+        else if (steepRoof) { radius = 8.7; areaMax = 90; normLabel = rTag + ' (Dach >20°): A ≤ 90 m², D_H=8,7 m (Firstreihe!)'; }
+        else { radius = 5.7; areaMax = 60; normLabel = rTag + ': D_H = 5,7 m (A > 80 m²)'; }
       } else {
-        radius = 6.7; areaMax = 80; normLabel = rTag + ': D_H = 6,7 m (A ≤ 80 m²)';
-      }
-    }
-    // v3.9.0 DIN VDE 0833-2 Dachneigungs-Faktor (> 20°: +1 % Überwachungsfläche pro Grad, max. +25 %)
-    var roofSlopeBonus = 0;
-    if (fl && fl.roof && fl.roof.enabled && !isWallMountedDet) {
-      var pitchD = Number(fl.roof.pitchDeg) || 0;
-      if (pitchD > 20) {
-        roofSlopeBonus = Math.min(0.25, (pitchD - 20) * 0.01);
-        areaMax = Math.round(areaMax * (1 + roofSlopeBonus));
-        radius = Math.round(radius * Math.sqrt(1 + roofSlopeBonus) * 100) / 100;
-        normLabel += ' (+' + Math.round(roofSlopeBonus * 100) + '% Dach ' + pitchD + '°)';
+        // Bei A ≤ 80 m² bleibt A_max laut DIN VDE 0833-2 Tab. 2 auch bei >20° unverändert bei 80 m²!
+        radius = 6.6; areaMax = 80; normLabel = rTag + ': D_H = 6,6 m (A ≤ 80 m²)' + (steepRoof ? ' · Firstreihe beachten' : '');
       }
     }
     return {
       dev: dev, type: dev.type, isLinear: false, beam: null,
-      radius: radius, areaMax: areaMax, roofSlopeBonus: roofSlopeBonus,
+      radius: radius, areaMax: areaMax, heightViolation: heightViolation,
       wallDist: wallDist, wallOk: isWallMountedDet || (wallDist >= 0.495 || !isFinite(wallDist)),
       room: room, normLabel: normLabel
     };
@@ -12148,6 +12227,14 @@
     devs.forEach(function (d) {
       if (isBmaAreaDetector(d.type)) detSpecs.push(getBmaDetectorSpec(d, fl));
     });
+    // v5.0.0: Jede gezeichnete ASR-Ansaugbohrung zählt nach DIN VDE 0833-2 als punktförmiger Rauchmelder!
+    if (typeof sampleAsrHoles === 'function') {
+      (fl.asrPipes || []).forEach(function (ap) {
+        sampleAsrHoles(ap).forEach(function (hl) {
+          detSpecs.push(getBmaDetectorSpec({ type: 'smoke', x: hl.x, y: hl.y }, fl));
+        });
+      });
+    }
     var wallViolations = detSpecs.filter(function (sp) { return !sp.wallOk; });
 
     var totalPts = 0, coveredPts = 0;
@@ -12326,7 +12413,7 @@
   // =========================================================================
   var EMA_CLASS_PROFILES = {
     C: {
-      name: 'VdS Klasse C / SG 3 (EN 50131 Grad 3)',
+      name: 'VdS Klasse C (≈ EN 50131 Grad 3–4, inkl. Anti-Masking)',
       desc: 'Gewerbe & hohes Risiko: Zwangsläufigkeit (EMZ + SE + Sperrelement), vollständige Außenhaut (MK + RK an Türen, MK + GB an Fenstern), Fallenüberwachung (Dual-BWM PIR+MW), Dual-Path ÜE (VdS 2465) & Außen-/Innensignalgeber.',
       needRk: true,
       needWindowMk: true,
@@ -12350,7 +12437,7 @@
       needBwm: true
     },
     A: {
-      name: 'VdS Klasse A / SG 1 (EN 50131 Grad 1)',
+      name: 'VdS Klasse A (≈ EN 50131 Grad 2 / Wohnbau)',
       desc: 'Basis-Absicherung (Wohnbau): EMZ + Bedienteil, Öffnungsüberwachung (MK) an Zugangstür, mindestens 1 Bewegungsmelder & Signalgeber.',
       needRk: false,
       needWindowMk: false,
@@ -12392,7 +12479,18 @@
     var rks = devs.filter(function (d) { return d.type === 'ema_rk' || d.type === 'ema_kk'; });
     var gbs = devs.filter(function (d) { return d.type === 'ema_gb' || d.type === 'ema_gb_ak'; });
 
-    var doorStatus = doors.map(function (dr, idx) {
+    // v5.0.0: Nur Außentüren (Außenhaut) auf MK+RK prüfen – nicht jede innere WC-/Zimmertür!
+    var roomsE = (fl && fl.rooms) || [];
+    var outerDoors = doors.filter(function (dr) {
+      if (!roomsE.length) return true;
+      var ang = dr.rot || 0;
+      var nx = -Math.sin(ang), ny = Math.cos(ang);
+      var inA = roomsE.some(function (r) { return pointInRoom(dr.x + nx * 0.45, dr.y + ny * 0.45, r); });
+      var inB = roomsE.some(function (r) { return pointInRoom(dr.x - nx * 0.45, dr.y - ny * 0.45, r); });
+      return !(inA && inB); // Wenn auf beiden Seiten Innenraum liegt -> Innentür!
+    });
+    if (!outerDoors.length && doors.length) outerDoors = [doors[doors.length - 1]];
+    var doorStatus = outerDoors.map(function (dr, idx) {
       var hasMk = mks.some(function (m) { return Math.hypot(m.x - dr.x, m.y - dr.y) <= 0.95; });
       var hasRk = rks.some(function (r) { return Math.hypot(r.x - dr.x, r.y - dr.y) <= 0.95; });
       var ok = hasMk && (!prof.needRk || hasRk);
@@ -12472,12 +12570,38 @@
           ? (isLight ? 'rgba(5, 150, 105, 0.22)' : 'rgba(52, 211, 153, 0.25)')
           : (isLight ? 'rgba(126, 34, 206, 0.22)' : 'rgba(192, 132, 252, 0.25)');
         c.lineWidth = 0.85;
-        (spc.isCam ? [5, 10] : [4, 8]).forEach(function (rm) {
-          c.beginPath();
-          if (spc.full360) c.arc(s0.x, s0.y, rm * pxPerM, 0, Math.PI * 2);
-          else c.arc(s0.x, s0.y, rm * pxPerM, dirAng - halfFov, dirAng + halfFov);
-          c.stroke();
-        });
+        if (spc.isCam) {
+          // DIN EN IEC 62676-4:2026 Pixeldichte-Zonen (250 px/m Identifizieren, 125 px/m Erkennen, 40 px/m Beobachten, 20 px/m Überblicken)
+          var pxH = d.type === 'cam_thermal' ? 640 : 2560; // 4MP Standard-IP-Kamera
+          var fovRad = Math.max(0.35, halfFov * 2);
+          var ppmBands = [
+            { ppm: 250, col: 'rgba(22, 163, 74, 0.72)', lbl: '250 px/m' },
+            { ppm: 125, col: 'rgba(14, 165, 233, 0.65)', lbl: '125 px/m' },
+            { ppm: 40,  col: 'rgba(245, 158, 11, 0.58)', lbl: '40 px/m' }
+          ];
+          ppmBands.forEach(function (bd) {
+            var dBand = Math.min(rangeM, pxH / (bd.ppm * 2 * Math.tan(fovRad * 0.5)));
+            if (dBand < 0.8 || dBand >= rangeM) return;
+            c.strokeStyle = bd.col; c.lineWidth = 1.1;
+            c.beginPath();
+            if (spc.full360) c.arc(s0.x, s0.y, dBand * pxPerM, 0, Math.PI * 2);
+            else c.arc(s0.x, s0.y, dBand * pxPerM, dirAng - halfFov, dirAng + halfFov);
+            c.stroke();
+            if (pxPerM >= 32) {
+              var lxB = s0.x + Math.cos(dirAng) * (dBand * pxPerM);
+              var lyB = s0.y + Math.sin(dirAng) * (dBand * pxPerM);
+              c.fillStyle = bd.col; c.font = 'bold 7.5px sans-serif'; c.textAlign = 'center';
+              c.fillText(bd.lbl, lxB, lyB - 2);
+            }
+          });
+        } else {
+          [4, 8].forEach(function (rm) {
+            c.beginPath();
+            if (spc.full360) c.arc(s0.x, s0.y, rm * pxPerM, 0, Math.PI * 2);
+            else c.arc(s0.x, s0.y, rm * pxPerM, dirAng - halfFov, dirAng + halfFov);
+            c.stroke();
+          });
+        }
       }
       c.restore();
     });
@@ -13073,6 +13197,10 @@
     // 5c. v3.8.0 2D-Ausleuchtungs-Heatmap (DIN EN 12464-1)
     if (typeof showLuxHeatmap2D !== 'undefined' && showLuxHeatmap2D && typeof drawLuxHeatmapOverlay2D === 'function') {
       drawLuxHeatmapOverlay2D(ctx2d, getActiveFloor(p), worldToScreen, zoom);
+    }
+    // 5d. v5.0.0 Bad-Schutzbereiche 0 / 1 / 2 (DIN VDE 0100-701:2025-06)
+    if (typeof showBathZones2D !== 'undefined' && showBathZones2D && typeof drawBathZonesOverlay2D === 'function') {
+      drawBathZonesOverlay2D(ctx2d, getActiveFloor(p), worldToScreen, zoom, isPaper);
     }
 
     // 6. Flucht- & Rettungswege (DIN ISO 23601 / ASR A2.3) – dezent technisch im CAD-Modus
@@ -13942,20 +14070,38 @@
       btnCardR.onclick = function () { toggleBmaRadii(); };
     }
 
-    // 1. Fluchtweg-Prüfung (ASR A2.3 / DIN ISO 23601)
+    // 1. Fluchtweg-Prüfung strangweise nach ASR A2.3 (getrennte Stränge nicht blind aufsummieren!)
     var routes = p.escapeRoutes || [];
-    var totalEscLen = 0, maxSegLen = 0;
-    routes.forEach(function (er) {
-      var l = Math.hypot(er.x2 - er.x1, er.y2 - er.y1);
-      totalEscLen += l;
-      if (l > maxSegLen) maxSegLen = l;
+    var escVisited = {};
+    var maxBranchLen = 0, branchCount = 0;
+    routes.forEach(function (rStart, iStart) {
+      if (escVisited[iStart]) return;
+      var q = [iStart]; escVisited[iStart] = true;
+      var bLen = 0;
+      while (q.length) {
+        var ci = q.shift();
+        var curE = routes[ci];
+        bLen += Math.hypot(curE.x2 - curE.x1, curE.y2 - curE.y1);
+        routes.forEach(function (cand, j) {
+          if (escVisited[j]) return;
+          var linked =
+            Math.hypot(curE.x1 - cand.x1, curE.y1 - cand.y1) < 0.35 ||
+            Math.hypot(curE.x1 - cand.x2, curE.y1 - cand.y2) < 0.35 ||
+            Math.hypot(curE.x2 - cand.x1, curE.y2 - cand.y1) < 0.35 ||
+            Math.hypot(curE.x2 - cand.x2, curE.y2 - cand.y2) < 0.35;
+          if (linked) { escVisited[j] = true; q.push(j); }
+        });
+      }
+      branchCount++;
+      if (bLen > maxBranchLen) maxBranchLen = bLen;
     });
+    var totalEscLen = maxBranchLen;
     var escCountOk = routes.length > 0;
-    var escLenOk = totalEscLen <= bt.maxEscapeM;
+    var escLenOk = maxBranchLen <= bt.maxEscapeM;
     var escHtml =
       '<strong style="color:#86efac;">🏃 Flucht- &amp; Rettungswege (ASR A2.3)</strong>' +
-      '<div class="tab-check-item"><div><b>Fluchtweg eingezeichnet</b><div style="font-size:10px;color:var(--muted);">Werkzeug „🏃 Fluchtweg“ in 2D</div></div><span class="tab-pill ' + (escCountOk ? 'ok' : 'miss') + '">' + (escCountOk ? ('✓ ' + routes.length + ' Abschn.') : 'FEHLT') + '</span></div>' +
-      '<div class="tab-check-item"><div><b>Gesamtlänge &le; ' + bt.maxEscapeM + ' m</b><div style="font-size:10px;color:var(--muted);">Aktuell: ' + totalEscLen.toFixed(1) + ' m</div></div><span class="tab-pill ' + (escLenOk ? 'ok' : 'miss') + '">' + (escLenOk ? '✓ OK' : 'ZU LANG') + '</span></div>';
+      '<div class="tab-check-item"><div><b>Fluchtweg eingezeichnet</b><div style="font-size:10px;color:var(--muted);">' + branchCount + ' Strang/Stränge (' + routes.length + ' Abschn.)</div></div><span class="tab-pill ' + (escCountOk ? 'ok' : 'miss') + '">' + (escCountOk ? ('✓ ' + branchCount + ' Strang') : 'FEHLT') + '</span></div>' +
+      '<div class="tab-check-item"><div><b>Längster Einzelstrang &le; ' + bt.maxEscapeM + ' m</b><div style="font-size:10px;color:var(--muted);">Längster Weg: ' + maxBranchLen.toFixed(1).replace('.', ',') + ' m (erhöhte Brandgef.: 25 m)</div></div><span class="tab-pill ' + (escLenOk ? 'ok' : 'miss') + '">' + (escLenOk ? '✓ OK' : 'ZU LANG') + '</span></div>';
     if (bt.tabRequired) {
       var mcps = p.devices.filter(function (d) { return d.type === 'mcp'; });
       var exits = p.devices.filter(function (d) { return d.type === 'exit_door' || d.type === 'notlicht'; });
@@ -13977,7 +14123,18 @@
       var smokeCnt = (present.smoke || 0) + (present.multi || 0);
       var heatCnt = present.heat || 0;
       var overEquipped = ['fsd', 'fse', 'bmz', 'fbf', 'fat', 'flk', 'ue', 'fbl'].filter(function (k) { return present[k] > 0; });
-      if (smokeCnt === 0) missing.push('smoke');
+      var missingRwmRooms = [];
+      (p.floors || []).forEach(function (flR) {
+        (flR.rooms || []).forEach(function (rmR) {
+          if (/schlaf|kinder|flur|diele|trepp/i.test(rmR.name || '')) {
+            var hasRwm = (flR.devices || []).some(function (dv) {
+              return (dv.type === 'smoke' || dv.type === 'multi') && pointInRoom(dv.x, dv.y, rmR);
+            });
+            if (!hasRwm) missingRwmRooms.push(flR.name + ': ' + rmR.name);
+          }
+        });
+      });
+      if (smokeCnt === 0 || missingRwmRooms.length > 0) missing.push('smoke');
 
       document.getElementById('tabCityProfileCard').innerHTML =
         '<strong style="color:#86efac;">🏠 ' + bt.name + '</strong>' +
@@ -13989,7 +14146,7 @@
 
       document.getElementById('tabChecklistCard').innerHTML =
         '<strong>Prüfung nach DIN 14676 (Wohnbau)</strong>' +
-        '<div class="tab-check-item"><div><b>Rauchwarnmelder (Schlaf-/Flur)</b><div style="font-size:10px;color:var(--muted);">Pflicht nach Landesbauordnung</div></div><span class="tab-pill ' + (smokeCnt > 0 ? 'ok' : 'miss') + '">' + (smokeCnt > 0 ? ('✓ ' + smokeCnt + 'x') : 'FEHLT') + '</span></div>' +
+        '<div class="tab-check-item"><div><b>Rauchwarnmelder (Schlaf-/Kinder-/Flur)</b><div style="font-size:10px;color:var(--muted);">' + (missingRwmRooms.length ? ('Fehlt in: ' + missingRwmRooms.slice(0, 3).join(', ')) : 'Alle Pflichträume nach LBO / BayBO versorgt') + '</div></div><span class="tab-pill ' + (smokeCnt > 0 && !missingRwmRooms.length ? 'ok' : 'miss') + '">' + (smokeCnt > 0 && !missingRwmRooms.length ? ('✓ ' + smokeCnt + 'x') : ('⚠ ' + Math.max(1, missingRwmRooms.length) + ' Raum')) + '</span></div>' +
         '<div class="tab-check-item"><div><b>Wärmemelder Küche (empfohlen)</b><div style="font-size:10px;color:var(--muted);">Vermeidet Täuschungsalarme</div></div><span class="tab-pill ' + (heatCnt > 0 ? 'ok' : 'miss') + '">' + (heatCnt > 0 ? ('✓ ' + heatCnt + 'x') : 'OPTIONAL') + '</span></div>' +
         '<div class="tab-check-item"><div><b>FSD / BMZ / FBF / FAT / ÜE</b><div style="font-size:10px;color:var(--muted);">Erst ab Gewerbe / Sonderbau nötig</div></div><span class="tab-pill ok">NICHT NÖTIG</span></div>';
 
@@ -17089,9 +17246,12 @@
     drawTbCell(tbX, tbY + r1H, rightColW, r2H, 'BAUVORHABEN / PROJEKT', opts.title, true);
     drawTbCell(tbX, tbY + r1H + r2H, halfW, r3H, 'BAUHERR / AUFTRAGGEBER', opts.client || '—', false);
     drawTbCell(tbX + halfW, tbY + r1H + r2H, rightColW - halfW, r3H, 'PLANER / FACHBETRIEB', opts.planner || 'Installationsplaner Pro', false);
-    var normTxt = bt.tabRequired ? ('DIN 14675 • TAB ' + shortTabName) : 'DIN 18015 / DIN 14676 (Wohnbau)';
-    drawTbCell(tbX, tbY + r1H + r2H + r3H, rightColW, r4H, 'NORMEN / TAB / GEWERK', normTxt + (activeGewerk !== 'all' ? (' • ' + activeGewerk.toUpperCase()) : ''), false);
-    drawTbCell(tbX, tbY + r1H + r2H + r3H + r4H, thirdW, r5H, 'MASSSTAB', '1 : ' + scaleDenom, true);
+    var flPosIso = Math.max(1, (p.floors || []).findIndex(function (fItem) { return fItem.id === fl.id; }) + 1);
+    var flTotIso = Math.max(1, (p.floors || []).length);
+    var normTxt = bt.tabRequired ? ('DIN 14675 • TAB ' + shortTabName) : 'DIN 18015 / DIN 14676';
+    drawTbCell(tbX, tbY + r1H + r2H + r3H, halfW, r4H, 'DOKUMENTENART / NORM', 'Ausführungsplan · ' + normTxt, false);
+    drawTbCell(tbX + halfW, tbY + r1H + r2H + r3H, rightColW - halfW, r4H, 'GEPRÜFT / FREIGABE (ISO 7200)', (p.meta && p.meta.approver) || 'Freigabe Bauleitung', false);
+    drawTbCell(tbX, tbY + r1H + r2H + r3H + r4H, thirdW, r5H, 'MASSSTAB / BLATT', '1:' + scaleDenom + ' · Bl. ' + flPosIso + '/' + flTotIso, true);
     drawTbCell(tbX + thirdW, tbY + r1H + r2H + r3H + r4H, thirdW, r5H, 'PLAN-NR. / INDEX', opts.planNo, true);
     drawTbCell(tbX + thirdW * 2, tbY + r1H + r2H + r3H + r4H, rightColW - thirdW * 2, r5H, 'DATUM / FORMAT', opts.date + ' • ' + spec.label.split(' ')[1], false);
     c.restore();
@@ -17596,7 +17756,7 @@
   };
 
   function calcVoltageDropPct(lenM, currentA, areaMm2, is3Phase, cosPhi) {
-    var gamma = 56.0; // Kupfer m / (Ohm * mm²)
+    var gamma = 46.8; // DIN VDE 0100-520 Beiblatt 2: Kupfer bei 70 °C Betriebstemperatur (statt 56 bei 20 °C!)
     var cosphi = cosPhi || 1.0;
     var A = Math.max(0.75, areaMm2 || 1.5);
     var dU = is3Phase
@@ -17690,7 +17850,7 @@
         var calcI = is3P ? (designW / (Math.sqrt(3) * 400 * (opts.cosPhi || 1.0))) : (designW / (230 * (opts.cosPhi || 0.95)));
         // Spannungsfall nach DIN VDE 0100-520 konservativ mit Bemessungsstrom (min. Nennstrom bei Steckdosen/Starkstrom)
         var checkI = Math.min(breakerA, Math.max(calcI, (category === 'socket' || is3P) ? Math.min(breakerA, calcI) : calcI));
-        if (category === 'socket') checkI = Math.min(breakerA, Math.max(12.0, calcI));
+        if (category === 'socket') checkI = breakerA; // DIN VDE 0100-520 konservativ mit Bemessungsstrom I_n
         if (is3P) checkI = Math.min(breakerA, Math.max(15.9, calcI));
         var duPct = calcVoltageDropPct(lenM, checkI, area, is3P, opts.cosPhi || (is3P ? 1.0 : 0.95));
 
@@ -17841,9 +18001,18 @@
       phaseW[bestP] += c.designW;
     });
 
-    // Gleichzeitigkeitsfaktor (GF) nach DIN 18015 (Wohnbau ~0,45–0,65, Gewerbe ~0,70)
+    // Gleichzeitigkeitsfaktor (GF) nach DIN 18015 + DIN VDE 0100-722 (Wallbox zwingend GF = 1,0!)
     var gf = (p.buildingType === 'wohnen') ? 0.50 : 0.70;
-    var effPhaseW = { L1: phaseW.L1 * gf, L2: phaseW.L2 * gf, L3: phaseW.L3 * gf };
+    var wbFixedW = 0;
+    circuits.forEach(function (c) {
+      if (c.devices && c.devices.some(function (dv) { return dv.type === 'wallbox'; })) wbFixedW += c.designW;
+    });
+    var wbPerP = wbFixedW / 3;
+    var effPhaseW = {
+      L1: Math.max(0, phaseW.L1 - wbPerP) * gf + wbPerP,
+      L2: Math.max(0, phaseW.L2 - wbPerP) * gf + wbPerP,
+      L3: Math.max(0, phaseW.L3 - wbPerP) * gf + wbPerP
+    };
     var effPhaseA = { L1: effPhaseW.L1 / 230, L2: effPhaseW.L2 / 230, L3: effPhaseW.L3 / 230 };
     var maxPW = Math.max(effPhaseW.L1, effPhaseW.L2, effPhaseW.L3);
     var minPW = Math.min(effPhaseW.L1, effPhaseW.L2, effPhaseW.L3);
@@ -17880,7 +18049,8 @@
 
     var usedTe = dinModules.reduce(function (s, m) { return s + m.te; }, 0);
     var recTe = Math.ceil((usedTe * 1.25) / 12) * 12; // mind. 20-25% Platzreserve nach DIN 18015
-    var recRows = Math.max(2, Math.ceil(recTe / 12));
+    var minNormRows = (p.buildingType === 'wohnen' && (getActiveFloor(p).rooms || []).length > 1) ? 4 : 3;
+    var recRows = Math.max(minNormRows, Math.ceil(recTe / 12)); // DIN 18015-1: mind. 4-reihig bei Mehrraumwohnungen
     var duViolations = circuits.filter(function (c) { return c.duPct > 3.0; }).length;
     var totalDesignW = circuits.reduce(function (s, c) { return s + c.designW; }, 0);
 
@@ -18499,7 +18669,7 @@
       c.fillStyle = '#15803d'; c.font = 'bold 9.5px sans-serif'; c.textAlign = 'center';
       c.fillText('PE / PAS', x, yBot + 37);
       c.fillStyle = '#0f172a'; c.textAlign = 'left'; c.textBaseline = 'middle';
-      c.font = 'bold 11px sans-serif'; c.fillText('-F0', x + 17, yTop + 12);
+      c.font = 'bold 11px sans-serif'; c.fillText('-FAD1', x + 17, yTop + 12);
       c.font = '600 9.6px sans-serif'; c.fillStyle = '#475569';
       c.fillText('SPD ' + (rating || 'T1+2'), x + 17, yTop + 26);
       c.fillText('Uc 275V', x + 17, yTop + 39);
@@ -18580,15 +18750,18 @@
 
     c.fillStyle = '#0f172a'; c.font = 'bold 11px sans-serif'; c.textAlign = 'left';
     c.fillText('EINSPEISUNG / ZULEITUNG', inL + 16, workTop + 18);
+    var netFormSld = (p.vdeProtocol && p.vdeProtocol.netType) || 'TN-C-S';
+    var hasHeavyLoad = (model.circuits || []).some(function (cc) { return cc.devices && cc.devices.some(function (dv) { return dv.type === 'wallbox' || dv.type === 'hv'; }); });
+    var feedCableTxt = (hasHeavyLoad ? 'NYM-J 5×16 mm² (Dauerstrom 44 A)' : 'NYM-J 5×10 mm² (32 A)') + ' · ' + netFormSld;
     c.font = '600 10px sans-serif'; c.fillStyle = '#334155';
-    c.fillText('NYM-J 5×10 mm² (TN-S)', inL + 16, workTop + 32);
+    c.fillText(feedCableTxt, inL + 16, workTop + 32);
     c.fillText('3/N/PE ~ 400/230 V, 50 Hz', inL + 16, workTop + 46);
 
     c.strokeStyle = '#0f172a'; c.lineWidth = 2.4;
     c.beginPath(); c.moveTo(feedX, yFeedStart + 18); c.lineTo(feedX, yFeedStart + 44); c.stroke();
     drawWireSlash(feedX, yFeedStart + 30, '5', false);
 
-    var q0Label = slsMod ? slsMod.top : (hsMod ? hsMod.top : 'Q0');
+    var q0Label = slsMod ? 'QBA1' : (hsMod ? 'QBA1' : 'QBA1');
     var q0Rate  = slsMod ? (slsMod.mid || 'SLS E63A 3P') : (hsMod ? (hsMod.mid || 'HS 63A 3P') : 'SLS E63A 3P');
     drawSwitchDisconnector(feedX, yFeedStart + 44, yFeedStart + 98, '-' + q0Label.replace(/^-/, ''), q0Rate);
 
@@ -18627,7 +18800,8 @@
       c.beginPath(); c.moveTo(xMid, yMainBus); c.lineTo(xMid, yRcdTop); c.stroke();
       c.fillStyle = '#0f172a'; c.beginPath(); c.arc(xMid, yMainBus, 3.8, 0, Math.PI * 2); c.fill();
 
-      drawRcdSymbol(xMid, yRcdTop, yRcdBot, g.rcd.top || 'Q1', g.rcd.mid || '40A / 30mA', g.ok ? g.color : '#dc2626');
+      var rcdIecBmk = 'FBA' + String(g.idx || 1) + ' (' + (g.rcd.top || 'Q1') + ')';
+      drawRcdSymbol(xMid, yRcdTop, yRcdBot, rcdIecBmk, g.rcd.mid || '40A / 30mA', g.ok ? g.color : '#dc2626');
 
       c.strokeStyle = g.ok ? g.color : '#dc2626';
       c.lineWidth = 2.6;
@@ -20140,8 +20314,8 @@
       pts.forEach(function (pt, idx) { var sp = w2p(pt[0], pt[1]); if (idx === 0) c.moveTo(sp.x, sp.y); else c.lineTo(sp.x, sp.y); });
       c.stroke();
 
-      // Kräftige rote Angriffslinie
-      c.strokeStyle = '#dc2626';
+      // DIN 14675-1:2020-01: Durchgehende GRÜNE Angriffsweg-Linie (gestrichelt bei Aufzug/Geschosswechsel)
+      c.strokeStyle = '#15803d';
       c.lineWidth = Math.max(3.5, 4.4 * f);
       if (opts.dashedPath) c.setLineDash([10 * f, 6 * f]);
       c.beginPath();
@@ -20149,7 +20323,7 @@
       c.stroke();
       c.setLineDash([]);
 
-      // Richtungspfeile auf jedem längeren Abschnitt
+      // Grüne Richtungspfeile nach DIN 14675-1
       for (var pi = 0; pi < pts.length - 1; pi++) {
         var a = w2p(pts[pi][0], pts[pi][1]), b = w2p(pts[pi + 1][0], pts[pi + 1][1]);
         var segPx = Math.hypot(b.x - a.x, b.y - a.y);
@@ -20157,7 +20331,7 @@
         var ang = Math.atan2(b.y - a.y, b.x - a.x);
         var mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
         c.save(); c.translate(mx, my); c.rotate(ang);
-        c.fillStyle = '#dc2626'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.2 * f;
+        c.fillStyle = '#15803d'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.2 * f;
         c.beginPath(); c.moveTo(8 * f, 0); c.lineTo(-5 * f, -5.5 * f); c.lineTo(-5 * f, 5.5 * f); c.closePath();
         c.fill(); c.stroke();
         c.restore();
@@ -20183,14 +20357,27 @@
         c.beginPath(); c.arc(s.x, s.y, rBig + 4 * f, 0, Math.PI * 2); c.fill();
         c.fillStyle = '#dc2626';
         c.strokeStyle = '#7f1d1d'; c.lineWidth = 1.8 * f;
+        var dRm = findRoomForPointInFloor(fl, d.x, d.y);
+        var isConcealed = !!(d.type !== 'mcp' && dRm && (dRm.falseCeiling || dRm.raisedFloor));
         if (d.type === 'mcp') {
+          c.fillStyle = '#dc2626'; c.strokeStyle = '#7f1d1d';
           c.fillRect(s.x - rBig, s.y - rBig, rBig * 2, rBig * 2);
           c.strokeRect(s.x - rBig, s.y - rBig, rBig * 2, rBig * 2);
+        } else if (isConcealed) {
+          // DIN 14675-1: Verdeckter Melder (ZD/DB) = Gelbes Dreieck mit schwarzem Rand!
+          c.fillStyle = '#facc15'; c.strokeStyle = '#0f172a';
+          c.beginPath();
+          c.moveTo(s.x, s.y - rBig * 1.15);
+          c.lineTo(s.x + rBig * 1.15, s.y + rBig * 0.95);
+          c.lineTo(s.x - rBig * 1.15, s.y + rBig * 0.95);
+          c.closePath(); c.fill(); c.stroke();
         } else {
+          // Sichtbarer automatischer Melder = Gelber Kreis mit schwarzem Rand (DIN 14675-1)
+          c.fillStyle = '#facc15'; c.strokeStyle = '#0f172a';
           c.beginPath(); c.arc(s.x, s.y, rBig, 0, Math.PI * 2); c.fill(); c.stroke();
         }
-        c.fillStyle = '#ffffff';
-        c.font = 'bold ' + Math.max(8, Math.round(10 * f)) + 'px sans-serif';
+        c.fillStyle = (d.type === 'mcp') ? '#ffffff' : '#0f172a';
+        c.font = 'bold ' + Math.max(8, Math.round(9.5 * f)) + 'px sans-serif';
         c.textAlign = 'center'; c.textBaseline = 'middle';
         var symTxt = d.type === 'mcp' ? 'NAM' : (getSym(d.type).bhe || 'RMO');
         c.fillText(symTxt, s.x, s.y + 0.5);
@@ -20302,14 +20489,17 @@
     // 2. DIN-14675-REITER / KOPFBALKEN OBEN
     var headerH = Math.round(68 * f);
     var tabW = Math.round(148 * f);
-    var tabBg = card.isOverview ? '#1d4ed8' : (card.isMcpGroup ? '#b91c1c' : '#dc2626');
-    var flBg = (card.floor && (card.floor.level || 0) < 0) ? '#334155' : '#facc15';
+    var isSprinklerGrp = !!(card.devices && card.devices.some(function (dv) { return dv.type === 'bma_fla'; }));
+    var tabBg = (card.isOverview || isSprinklerGrp) ? '#1d4ed8' : (card.isMcpGroup ? '#dc2626' : '#facc15');
+    var tabFg = (card.isOverview || isSprinklerGrp || card.isMcpGroup) ? '#ffffff' : '#0f172a';
+    var flBg = (card.floor && (card.floor.level || 0) < 0) ? '#334155' : '#f8fafc';
     var flTxtCol = (card.floor && (card.floor.level || 0) < 0) ? '#ffffff' : '#0f172a';
 
-    // Linkes Registerfeld (Meldergruppen-Nr.)
+    // Linkes Registerfeld (DIN 14675-1: Gelb=Auto-Melder, Rot=HFM, Blau=Löschanlage/Übersicht)
     c.fillStyle = tabBg;
     c.fillRect(pad, pad, tabW, headerH);
-    c.fillStyle = '#ffffff';
+    c.strokeStyle = '#0f172a'; c.lineWidth = 1.2 * f; c.strokeRect(pad, pad, tabW, headerH);
+    c.fillStyle = tabFg;
     c.font = 'bold ' + Math.round(10 * f) + 'px sans-serif';
     c.textAlign = 'center'; c.textBaseline = 'top';
     c.fillText(card.isOverview ? 'KARTE 0' : 'MELDERGRUPPE', pad + tabW * 0.5, pad + 6 * f);
@@ -20393,7 +20583,7 @@
     var legY = fy + infoH + Math.round(28 * f);
     var legItems = [
       { kind: 'dot', col: '#16a34a', lbl: 'Standort (FIZ/BMZ)' },
-      { kind: 'line', col: '#dc2626', lbl: 'Angriffsweg' },
+      { kind: 'line', col: '#15803d', lbl: 'Angriffsweg (DIN 14675)' },
       { kind: 'hatch', col: '#dc2626', lbl: 'Melderbereich' },
       { kind: 'det', col: '#dc2626', lbl: 'Aktiver Melder (R/W/H)' },
       { kind: 'box', col: '#dc2626', tag: 'FL', lbl: 'Feuerlöscher' },
@@ -20570,10 +20760,34 @@
       var distTxt = 'Angriffsweg ' + renderFl.name + ': ca. ' + pathObj.lenM.toFixed(1).replace('.', ',') + ' m';
       c.font = 'bold ' + Math.round(9.5 * f) + 'px sans-serif';
       var dtw = c.measureText(distTxt).width + 14 * f;
-      c.fillStyle = 'rgba(220, 38, 38, 0.92)';
+      c.fillStyle = 'rgba(21, 128, 61, 0.94)';
       c.fillRect(bodyX + bodyW - dtw - 8 * f, bodyY + 8 * f, dtw, 18 * f);
       c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(distTxt, bodyX + bodyW - dtw * 0.5 - 8 * f, bodyY + 17 * f);
+    }
+    // DIN 14675-1 Anhang K: Schematischer Geschoss- / Treppenschnitt auf der Vorderseite bei > 1 Geschoss
+    if (side === 'front' && (p.floors || []).length > 1) {
+      var flsSorted = p.floors.slice().sort(function (a, b) { return (b.level || 0) - (a.level || 0); });
+      var sbW = Math.round(78 * f), rowSh = Math.round(16 * f);
+      var sbH = flsSorted.length * rowSh + Math.round(16 * f);
+      var sbX = bodyX + bodyW - sbW - Math.round(8 * f);
+      var sbY = bodyY + bodyH - sbH - Math.round(8 * f);
+      c.fillStyle = 'rgba(255,255,255,0.95)'; c.strokeStyle = '#0f172a'; c.lineWidth = 1.2 * f;
+      c.fillRect(sbX, sbY, sbW, sbH); c.strokeRect(sbX, sbY, sbW, sbH);
+      c.fillStyle = '#0f172a'; c.font = 'bold ' + Math.round(7.5 * f) + 'px sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('GESCHOSS-SCHNITT', sbX + sbW * 0.5, sbY + 8 * f);
+      flsSorted.forEach(function (flItem, fIdx) {
+        var ry = sbY + Math.round(15 * f) + fIdx * rowSh;
+        var isTargetF = !card.isOverview && card.floor && card.floor.id === flItem.id;
+        c.fillStyle = isTargetF ? '#fef08a' : '#f8fafc';
+        c.fillRect(sbX + 2 * f, ry, sbW - 4 * f, rowSh - 1.5 * f);
+        c.strokeStyle = isTargetF ? '#dc2626' : '#94a3b8'; c.lineWidth = (isTargetF ? 1.5 : 0.8) * f;
+        c.strokeRect(sbX + 2 * f, ry, sbW - 4 * f, rowSh - 1.5 * f);
+        c.fillStyle = isTargetF ? '#991b1b' : '#334155';
+        c.font = 'bold ' + Math.round(8 * f) + 'px sans-serif';
+        c.fillText(flItem.name + (isTargetF ? ' ◀' : ''), sbX + sbW * 0.5, ry + (rowSh - 1.5 * f) * 0.5);
+      });
     }
 
     c.restore();
@@ -22317,7 +22531,7 @@
       titleSummaryRows.push([
         { v: 'GESAMT NETTO', s: 6 },
         { n: m.sections.reduce(function (a, s) { return a + s.items.length; }, 0), f: 'SUM(B5:B' + tsLast + ')', s: 6 },
-        { n: Math.round(m.totalMinutes), f: 'SUM(C5:C' + tsLast + ')', s: 6 },
+        { n: Math.round(m.totalMin || 0), f: 'SUM(C5:C' + tsLast + ')', s: 6 },
         { n: Number(m.totalHours.toFixed(2)), f: 'SUM(D5:D' + tsLast + ')', s: 6 },
         { n: Number(m.subNet.toFixed(2)), f: 'SUM(E5:E' + tsLast + ')', s: 11 }
       ]);
@@ -22658,16 +22872,19 @@
         if (['sd', 'sd2', 'sd3', 'sd_ip44', 'cee'].indexOf(dev.type) >= 0) {
           var degA = aCad * 180 / Math.PI;
           if (dev.type === 'sd2') {
-            var srD = r * 0.56;
-            var c1 = lpt(0, srD), c2 = lpt(0, -srD);
-            addArc(lay, c1[0], c1[1], srD, degA - 90, degA + 90);
-            addArc(lay, c2[0], c2[1], srD, degA - 90, degA + 90);
-            var pT2 = lpt(0, srD * 2.15), pB2 = lpt(0, -srD * 2.15), pL2 = lpt(-r * 0.80, 0), p02 = lpt(0, 0);
+            var srD = r * 0.52, cxD2 = r * 0.42;
+            var c1 = lpt(cxD2, srD), c2 = lpt(cxD2, -srD);
+            addArc(lay, c1[0], c1[1], srD, degA + 90, degA + 270);
+            addArc(lay, c2[0], c2[1], srD, degA + 90, degA + 270);
+            var apx2 = cxD2 - srD;
+            var pT2 = lpt(apx2, srD * 2.05), pB2 = lpt(apx2, -srD * 2.05), pL2 = lpt(-r * 0.92, 0), p02 = lpt(apx2, 0);
             addLine(lay, pT2[0], pT2[1], pB2[0], pB2[1]);
             addLine(lay, pL2[0], pL2[1], p02[0], p02[1]);
           } else {
-            addArc(lay, sx, sy, r * 0.85, degA - 90, degA + 90);
-            var pT = lpt(0, r * 1.08), pB = lpt(0, -r * 1.08), pL = lpt(-r * 0.85, 0), p0 = lpt(0, 0);
+            var radD = r * 0.72, cxD = r * 0.50, apxD = cxD - radD;
+            var cD0 = lpt(cxD, 0);
+            addArc(lay, cD0[0], cD0[1], radD, degA + 90, degA + 270);
+            var pT = lpt(apxD, radD * 1.25), pB = lpt(apxD, -radD * 1.25), pL = lpt(-r * 0.95, 0), p0 = lpt(apxD, 0);
             addLine(lay, pT[0], pT[1], pB[0], pB[1]);
             addLine(lay, pL[0], pL[1], p0[0], p0[1]);
             if (dev.type === 'sd3') addText(lay, sx + r * 1.15, sy - r * 0.25, 0.11 * scale, '3', 0, false);
@@ -22773,11 +22990,24 @@
           addLine(lay, sx - r * 0.90, sy - r * 0.64, sx - r * 0.40, sy - r * 0.64);
           addLine(lay, sx - r * 0.76, sy - r * 0.86, sx - r * 0.54, sy - r * 0.86);
         } else if (['light', 'spot', 'wlight'].indexOf(dev.type) >= 0) {
-          var lr = dev.type === 'spot' ? r * 0.72 : r * 0.95;
+          var lr = dev.type === 'spot' ? r * 0.66 : r * 0.85;
+          if (dev.type === 'wlight') {
+            var wb1 = lpt(-r * 0.95, r * 0.65), wb2 = lpt(-r * 0.95, -r * 0.65), wb3 = lpt(-r * 0.95, 0), wb4 = lpt(-lr, 0);
+            addLine(lay, wb1[0], wb1[1], wb2[0], wb2[1]);
+            addLine(lay, wb3[0], wb3[1], wb4[0], wb4[1]);
+          }
           addCircle(lay, sx, sy, lr);
           var dl = lr * 0.707;
           addLine(lay, sx - dl, sy - dl, sx + dl, sy + dl);
           addLine(lay, sx - dl, sy + dl, sx + dl, sy - dl);
+        } else if (dev.type === 'notlicht') {
+          addRotRect(lay, sx, sy, r * 2.2, r * 1.4, 0);
+          addLine(lay, sx, sy - r * 0.7, sx, sy + r * 0.7);
+          addText(lay, sx - r * 0.5, sy, 0.085 * scale, 'SL', 0, true);
+        } else if (dev.type === 'brandschott') {
+          addRotRect(lay, sx, sy, r * 2.2, r * 1.4, 0);
+          addLine(lay, sx - r * 1.1, sy - r * 0.7, sx + r * 1.1, sy + r * 0.7);
+          addText(lay, sx, sy, 0.085 * scale, 'S90', 0, true);
         } else if (['uv', 'hv', 'bmz', 'emz', 'rack', 'fbf', 'fat', 'fsd', 'fse', 'flk', 'ue', 'ema_se', 'ema_abf', 'ema_ue', 'ema_awe', 'ema_ng', 'zks_zkz', 'zks_zkt', 'zks_aw', 'zks_awc', 'zks_bio', 'bma_str', 'bma_ans', 'bma_fla', 'bma_fts', 'bma_ftt', 'bma_ftv', 'rwa_z', 'fsa', 'vss_nvr', 'vss_mon'].indexOf(dev.type) >= 0) {
           addRotRect(lay, sx, sy, r * 2.5, r * 1.5, 0);
           if (dev.type === 'uv' || dev.type === 'hv') {
@@ -22960,6 +23190,20 @@
       '0', 'ENDSEC',
 
       '0', 'SECTION', '2', 'BLOCKS',
+      '0', 'BLOCK', '8', '0', '2', 'DIN_SCHUKO', '70', '0', '10', '0', '20', '0', '30', '0',
+      '0', 'ARC', '8', '0', '10', fN(0.11 * scale), '20', '0', '40', fN(0.16 * scale), '50', '90', '51', '270',
+      '0', 'LINE', '8', '0', '10', fN(-0.05 * scale), '20', fN(-0.20 * scale), '11', fN(-0.05 * scale), '21', fN(0.20 * scale),
+      '0', 'LINE', '8', '0', '10', fN(-0.22 * scale), '20', '0', '11', fN(-0.05 * scale), '21', '0',
+      '0', 'ENDBLK', '8', '0',
+      '0', 'BLOCK', '8', '0', '2', 'DIN_LEUCHTE', '70', '0', '10', '0', '20', '0', '30', '0',
+      '0', 'CIRCLE', '8', '0', '10', '0', '20', '0', '40', fN(0.18 * scale),
+      '0', 'LINE', '8', '0', '10', fN(-0.13 * scale), '20', fN(-0.13 * scale), '11', fN(0.13 * scale), '21', fN(0.13 * scale),
+      '0', 'LINE', '8', '0', '10', fN(-0.13 * scale), '20', fN(0.13 * scale), '11', fN(0.13 * scale), '21', fN(-0.13 * scale),
+      '0', 'ENDBLK', '8', '0',
+      '0', 'BLOCK', '8', '0', '2', 'BHE_RMO', '70', '0', '10', '0', '20', '0', '30', '0',
+      '0', 'CIRCLE', '8', '0', '10', '0', '20', '0', '40', fN(0.18 * scale),
+      '0', 'TEXT', '8', '0', '10', '0', '20', '0', '40', fN(0.09 * scale), '1', 'RMO', '72', '1', '11', '0', '21', '0', '73', '2',
+      '0', 'ENDBLK', '8', '0',
       '0', 'ENDSEC',
 
       '0', 'SECTION', '2', 'ENTITIES'
@@ -23875,6 +24119,8 @@
         { ico: '🔴', title: 'ASR-Ansaugrohrnetz zeichnen (BMA)', sub: 'Ansaugrohr mit automatischen Ansaugbohrungen (EN 54-20)', cat: 'BMA', run: function () { if (viewMode !== '2d') setMode('2d'); selectCadTool('asr_pipe', '🔴 ASR-Rohrnetz'); } },
         { ico: '☁️', title: 'Revisionswolke & Index (Rev. B) setzen', sub: 'Baustellen-Änderungen mit roter Revisionswolke dokumentieren', cat: 'Doku', run: function () { if (viewMode !== '2d') setMode('2d'); selectCadTool('rev_cloud', '☁️ Revisionswolke'); } },
         { ico: '🗂️', title: 'Layer-Manager öffnen (Ebenen ausblenden / sperren)', sub: 'Möbel, Maße, Trassen, Kabel, BMA, EMA & Notizen steuern', cat: 'CAD', run: function () { openLayerModal(); } },
+        { ico: '🚿', title: 'Bad-Schutzbereiche umschalten (DIN VDE 0100-701:2025)', sub: 'Bereiche 0, 1 & 2 (inkl. bodengleiche Duschen) als 2D-Overlay anzeigen', cat: 'VDE 2025', run: function () { toggleBathZones2D(); } },
+        { ico: '📄', title: 'GAEB DA XML 3.3 (.x83) exportieren', sub: 'Leistungsverzeichnis nach deutschem AVA-/Ausschreibungsstandard', cat: 'Export', run: function () { exportLvGaebXml33(); } },
         { ico: '⚡', title: 'Verteiler-Assistent öffnen', sub: 'Hutschiene, FI/LS, Spannungsfall ΔU & Übersichtsschaltplan', cat: 'Modul', run: function () { document.getElementById('btnOpenUv').click(); } },
         { ico: '🚒', title: 'Feuerwehr-Laufkarten-Studio (DIN 14675)', sub: 'Vorder-/Rückseite, Angriffsweg & PDF-Satz', cat: 'BMA', run: function () { document.getElementById('btnOpenFlk').click(); } },
         { ico: '🔋', title: 'Notstrom- & Akku-Rechner', sub: 'Energiebilanz BMA (VDE 0833-2) & EMA (VdS 2311)', cat: 'Rechner', run: function () { document.getElementById('btnOpenBat').click(); } },
@@ -24427,6 +24673,13 @@
             checks.push({ kind: 'warn', title: spInfo.asrOverLen + ' ASR-Rohrstrang über Richtwert (> 100 m oder > 18 Bohrungen)', desc: 'Rohrnetz auf mehrere Kanäle oder zweiten Ansaugrauchmelder (ASR) aufteilen.' });
           }
         }
+      }
+
+      // 8. v5.0.0 DEUTSCHE PFLICHTNORMEN-AUDITS (0100-701:2025, AR-N 4100/§14a, MLAR F90/S90, EN 50173 90m)
+      if (typeof runV5NormAudits === 'function') {
+        var v5Aud = runV5NormAudits(p, fl);
+        v5Aud.checks.forEach(function (ck) { checks.push(ck); });
+        score -= v5Aud.penalty;
       }
 
       score = Math.max(0, Math.min(100, score));
@@ -25667,7 +25920,10 @@
       a = (2 * Math.PI * rWalk) / n;
     }
     var stepRule = 2 * s + a;
-    var ok = (s >= 14.0 && s <= 20.5 && a >= 21.0 && a <= 34.0 && stepRule >= 57.0 && stepRule <= 67.0);
+    var isResStair = (typeof getProj === 'function' && getProj().buildingType === 'wohnen');
+    var sMax = isResStair ? 20.0 : 19.0;
+    var aMin = isResStair ? 23.0 : 26.0;
+    var ok = (s >= 14.0 && s <= sMax && a >= aMin && a <= 37.0 && stepRule >= 59.0 && stepRule <= 65.0 && n <= 18);
     return { s: s, a: a, rule: stepRule, ok: ok, n: n };
   }
 
@@ -26725,18 +26981,19 @@
       // DIN 18015-3 Zonenprüfung
       var zoneTxt = 'Außerhalb Zone';
       var inZone = false;
-      if (h >= 0.15 && h <= 0.45) { zoneTxt = 'UW (15–45 cm)'; inZone = true; }
-      else if (h >= 1.00 && h <= 1.30) { zoneTxt = 'MW (100–130 cm)'; inZone = true; }
-      else if (h >= 2.20 && h <= 2.50) { zoneTxt = 'OW (220–250 cm)'; inZone = true; }
-      else if (posX >= 0.10 && posX <= 0.30) { zoneTxt = 'SW links (10–30 cm)'; inZone = true; }
-      else if (posX >= len - 0.30 && posX <= len - 0.10) { zoneTxt = 'SW rechts (10–30 cm)'; inZone = true; }
+      var owMin = Math.max(1.80, wH - 0.45), owMax = Math.max(2.10, wH - 0.15);
+      if (h >= 0.15 && h <= 0.45) { zoneTxt = 'ZW-u (15–45 cm ab OKFF)'; inZone = true; }
+      else if (h >= 1.00 && h <= 1.30) { zoneTxt = 'ZW-m (100–130 cm, Arbeitsfl.)'; inZone = true; }
+      else if (h >= owMin && h <= owMax) { zoneTxt = 'ZW-o (' + Math.round(owMin * 100) + '–' + Math.round(owMax * 100) + ' cm)'; inZone = true; }
+      else if (posX >= 0.10 && posX <= 0.30) { zoneTxt = 'ZS links (10–30 cm)'; inZone = true; }
+      else if (posX >= len - 0.30 && posX <= len - 0.10) { zoneTxt = 'ZS rechts (10–30 cm)'; inZone = true; }
       else {
         openings.forEach(function (op) {
-          if (op.kind !== 'door') return;
           var ox0 = (sideSign === 1) ? op.x0 : (len - op.x1);
           var ox1 = (sideSign === 1) ? op.x1 : (len - op.x0);
           if ((posX >= ox0 - 0.30 && posX <= ox0 - 0.08) || (posX >= ox1 + 0.08 && posX <= ox1 + 0.30)) {
-            zoneTxt = 'SW neben Tür (10–30 cm)'; inZone = true;
+            zoneTxt = (op.kind === 'window') ? 'ZS-f neben Fenster (10–30 cm)' : 'ZS-t neben Tür (10–30 cm)';
+            inZone = true;
           }
         });
       }
@@ -26790,7 +27047,7 @@
       var hZones = [
         { y0: 0.15, y1: 0.45, mid: 0.30, lbl: 'UW 30 cm', col: 'rgba(14, 165, 233, 0.13)', line: '#0284c7' },
         { y0: 1.00, y1: 1.30, mid: 1.15, lbl: 'MW 115 cm', col: 'rgba(245, 158, 11, 0.12)', line: '#d97706' },
-        { y0: Math.max(2.0, data.h - 0.45), y1: Math.max(2.2, data.h - 0.15), mid: data.h - 0.30, lbl: 'OW 235 cm', col: 'rgba(14, 165, 233, 0.13)', line: '#0284c7' }
+        { y0: Math.max(1.80, data.h - 0.45), y1: Math.max(2.10, data.h - 0.15), mid: data.h - 0.30, lbl: 'ZW-o ' + Math.round((data.h - 0.30) * 100) + ' cm', col: 'rgba(14, 165, 233, 0.13)', line: '#0284c7' }
       ];
       hZones.forEach(function (z) {
         var py1 = toY(z.y1), py0 = toY(z.y0);
@@ -26843,6 +27100,14 @@
         c.beginPath(); c.moveTo(rx + rw * 0.5, ry); c.lineTo(rx + rw * 0.5, ry + rh); c.stroke();
         c.fillStyle = '#0369a1'; c.font = 'bold 10px sans-serif'; c.textAlign = 'center';
         c.fillText('FENSTER BRH 0,92 m', rx + rw * 0.5, ry + rh * 0.5);
+        if (opts.showZones !== false) {
+          [[x0 - 0.30, x0 - 0.10], [x1 + 0.10, x1 + 0.30]].forEach(function (wz) {
+            if (wz[0] >= 0 && wz[1] <= data.len) {
+              c.fillStyle = 'rgba(34, 197, 94, 0.10)';
+              c.fillRect(toX(wz[0]), oy, (wz[1] - wz[0]) * scale, wallPxH);
+            }
+          });
+        }
       }
     });
 
@@ -27076,16 +27341,18 @@
     return [239, 68, 68];
   }
 
-  function evalPointLux(px, py, fixtures, hMount, reflBoost) {
+  function evalPointLux(px, py, fixtures, hMount, reflBoost, wallsOpt, mfOpt) {
     var eSum = 0;
     var h2 = hMount * hMount;
+    var mf = mfOpt || 0.80;
     for (var i = 0; i < fixtures.length; i++) {
       var fx = fixtures[i];
+      if (wallsOpt && wallsOpt.length && segIntersectsWallList(px, py, fx.x, fx.y, wallsOpt)) continue;
       var d2 = (px - fx.x) * (px - fx.x) + (py - fx.y) * (py - fx.y) + h2;
       var cosT = hMount / Math.sqrt(d2);
-      // Lambertsche Strahlungsverteilung I(θ) = (Φ / π) * cos(θ) -> E = I * cos(θ) / d² + Raumreflexions-Anteil
-      var eDirect = ((fx.lm / Math.PI) * cosT * cosT * cosT) / d2;
-      eSum += eDirect * reflBoost;
+      // Korrektes Lambertsches Gesetz: I(θ) = (Φ/π)·cos(θ) -> E_h = I(θ)·cos(θ)/d² = (Φ/π)·cos²(θ)/d²
+      var eDirect = ((fx.lm / Math.PI) * cosT * cosT) / d2;
+      eSum += eDirect * (reflBoost || 1.15) * mf;
     }
     return eSum;
   }
@@ -27133,7 +27400,8 @@
     c.fillStyle = 'rgba(7,12,20,0.85)';
     c.fillRect(ox + 6, oy + 6, 225, 22);
     c.fillStyle = '#f8fafc'; c.font = 'bold 10.5px sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
-    c.fillText((room.name || 'Raum') + ' · Min ' + Math.round(minLux) + ' lx · Max ' + Math.round(maxLux) + ' lx', ox + 12, oy + 17);
+    var u0Val = res.emActual > 1 ? Math.min(0.99, minLux / res.emActual) : 0;
+    c.fillText((room.name || 'Raum') + ' · Min ' + Math.round(minLux) + ' lx · U_0=' + u0Val.toFixed(2).replace('.', ',') + (u0Val >= 0.6 ? ' ✓' : ' ⚠'), ox + 12, oy + 17);
   }
 
   function drawLuxHeatmapOverlay2D(ctx, fl, toScr, z) {
@@ -27171,9 +27439,10 @@
         for (var iy = 0; iy < rows; iy++) {
           var wx = r.x + ((ix + 0.5) / cols) * r.w;
           var wy = r.y + ((iy + 0.5) / rows) * r.h;
-          var lx = evalPointLux(wx, wy, fixList, hM, 1.15);
+          var rTargetLx = /büro|konf|arbeits/i.test(r.name || '') ? 500 : (/küch|technik|werkstatt|hwr/i.test(r.name || '') ? 300 : (/flur|trepp|diele/i.test(r.name || '') ? 100 : (/bad|wc/i.test(r.name || '') ? 200 : 150)));
+          var lx = evalPointLux(wx, wy, fixList, hM, 1.15, fl.walls || [], 0.80);
           sumL += lx; cntL++;
-          var rgb = luxToRgb(lx, 350);
+          var rgb = luxToRgb(lx, rTargetLx);
           ctx.fillStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.32)';
           ctx.fillRect(tl.x + ix * cw, tl.y + iy * ch, Math.ceil(cw + 0.8), Math.ceil(ch + 0.8));
         }
@@ -27307,7 +27576,9 @@
     var rIsoOk = isNaN(rIso) ? null : (rIso >= 1.0);
     var zsOk   = isNaN(zs)   ? null : (zs <= zMax);
     var idnOk  = (!hasRcd || isNaN(idn)) ? null : (idn >= 15 && idn <= 30);
-    var taOk   = (!hasRcd || isNaN(ta))  ? null : (ta <= 300);
+    var netT = (document.getElementById('vdeNetType') && document.getElementById('vdeNetType').value) || 'TN-C-S';
+    var maxTaMs = (netT === 'TT') ? 200 : 300; // DIN VDE 0100-410: TT-Netz Endstromkreise <= 200 ms (0,2 s)!
+    var taOk   = (!hasRcd || isNaN(ta))  ? null : (ta <= maxTaMs);
 
     var filled = !isNaN(rLo) && !isNaN(rIso) && !isNaN(zs) && (!hasRcd || !isNaN(ta));
     var anyFail = (rLoOk === false || rIsoOk === false || zsOk === false || idnOk === false || taOk === false);
@@ -27347,7 +27618,7 @@
           '<td><input type="text" class="vde-inp ' + (ev.rIsoOk === false ? 'bad' : '') + '" data-f="rIso" placeholder="≥1,0" value="' + (r.rIso || '') + '" /></td>' +
           '<td><input type="text" class="vde-inp ' + (ev.zsOk === false ? 'bad' : '') + '" data-f="zs" title="Grenzwert Z_S,max = ' + ev.zMax.toFixed(2).replace('.', ',') + ' Ω" placeholder="≤' + ev.zMax.toFixed(2).replace('.', ',') + '" value="' + (r.zs || '') + '" /></td>' +
           '<td><input type="text" class="vde-inp ' + (ev.idnOk === false ? 'bad' : '') + '" data-f="idn" placeholder="' + (ev.hasRcd ? '15-30' : '—') + '" value="' + (r.idn || '') + '" ' + (ev.hasRcd ? '' : 'disabled') + ' /></td>' +
-          '<td><input type="text" class="vde-inp ' + (ev.taOk === false ? 'bad' : '') + '" data-f="ta" placeholder="' + (ev.hasRcd ? '≤300' : '—') + '" value="' + (r.ta || '') + '" ' + (ev.hasRcd ? '' : 'disabled') + ' /></td>' +
+          '<td><input type="text" class="vde-inp ' + (ev.taOk === false ? 'bad' : '') + '" data-f="ta" placeholder="' + (ev.hasRcd ? ('≤' + ((vp.netType === 'TT') ? '200' : '300')) : '—') + '" value="' + (r.ta || '') + '" ' + (ev.hasRcd ? '' : 'disabled') + ' /></td>' +
           '<td><select class="uv-mini-sel" data-f="rotField">' +
             '<option value="—"' + ((r.rotField || '—') === '—' ? ' selected' : '') + '>—</option>' +
             '<option value="Rechts"' + (r.rotField === 'Rechts' ? ' selected' : '') + '>Rechts ✓</option>' +
@@ -27567,7 +27838,10 @@
 
     var fillPct = Math.round((cableAreaMm2 / Math.max(1, trayAreaMm2)) * 100);
     var fillResPct = Math.round(fillPct * 1.30); // inkl. 30 % Nachbelegungsreserve (DIN EN 50174-2)
-    var needsDivider = (hasPower && hasLowVolt && tr.type !== 'leerrohr');
+    var onlyClassDCat7 = cablesOnTray.filter(function (x) { return x.gw !== 'elektro'; }).every(function (x) {
+      return x.cab && (x.cab.presetId === 'cat7_simp' || x.cab.presetId === 'cat7_dup' || x.cab.presetId === 'lwl_om4' || x.cab.presetId === 'lwl_os2');
+    });
+    var needsDivider = (hasPower && hasLowVolt && tr.type !== 'leerrohr' && !onlyClassDCat7);
     var e30Conflict = (hasE30 && tr.type !== 'trasse_e30' && tr.type !== 'leerrohr');
     var status = 'ok';
     if (fillResPct > 90 || (needsDivider && !tr.hasDivider) || e30Conflict) status = 'fail';
@@ -27785,6 +28059,7 @@
         vp.funcOk = document.getElementById('chkVdeFunc').checked;
         vp.peOk = document.getElementById('chkVdePe').checked;
         saveState();
+        renderVdeProtoTable();
       };
     });
     document.getElementById('btnVdeFillRef').onclick = function () {
@@ -29710,6 +29985,263 @@
     });
 
     setTimeout(updateLayerButtonBadge, 80);
+  })();
+
+
+  // =========================================================================
+  // v5.0.0 ENGINE: DIN VDE 0100-701:2025-06 BAD-SCHUTZBEREICHE, VDE-AR-N 4100/§14a,
+  //                MLAR F90/S90, EN 50173 (90m) & GAEB DA XML 3.3 EXPORT
+  // =========================================================================
+  var showBathZones2D = false;
+
+  function toggleBathZones2D() {
+    showBathZones2D = !showBathZones2D;
+    var btn = document.getElementById('btnToggleBathZones');
+    if (btn) btn.classList.toggle('active', showBathZones2D);
+    hudStatus.textContent = showBathZones2D
+      ? '🚿 Bad-Schutzbereiche 0 / 1 / 2 nach DIN VDE 0100-701:2025-06 aktiv'
+      : 'Bad-Schutzbereiche ausgeblendet';
+  }
+
+  function getBathZoneSources(fl) {
+    var sources = [];
+    if (!fl) return sources;
+    // 1. Explizit platzierte Bad-Objekte (Waschtisch / Dusche / Wanne)
+    (fl.devices || []).forEach(function (d) {
+      if (d.type === 'f_bath') sources.push({ x: d.x, y: d.y, label: 'Bad/Dusche', r0: 0.45, r1: 1.20, r2: 1.80 });
+    });
+    // 2. Falls ein Bad-Raum existiert aber noch kein Bad-Objekt gesetzt ist: Ecke als fiktive Duschzone annehmen
+    (fl.rooms || []).forEach(function (r) {
+      if (!/bad|dusche|sanitär|wc/i.test(r.name || '')) return;
+      var hasObj = sources.some(function (s) { return pointInRoom(s.x, s.y, r); });
+      if (!hasObj) {
+        sources.push({ x: r.x + Math.min(0.65, r.w * 0.35), y: r.y + Math.min(0.65, r.h * 0.35), label: r.name, r0: 0.45, r1: 1.20, r2: 1.80, room: r });
+      }
+    });
+    return sources;
+  }
+
+  function drawBathZonesOverlay2D(ctx, fl, toScr, z, isPaper) {
+    var sources = getBathZoneSources(fl);
+    if (!sources.length) return;
+    ctx.save();
+    sources.forEach(function (src) {
+      var c = toScr(src.x, src.y);
+      var zones = [
+        { rad: src.r2, fill: 'rgba(56, 189, 248, 0.14)', stroke: '#0284c7', lbl: 'B2 (IPX4 · kein Schuko)' },
+        { rad: src.r1, fill: 'rgba(245, 158, 11, 0.18)', stroke: '#d97706', lbl: 'B1 (IPX4/X5 · RCD!)' },
+        { rad: src.r0, fill: 'rgba(239, 68, 68, 0.24)',  stroke: '#dc2626', lbl: 'B0 (10cm · IPX7)' }
+      ];
+      zones.forEach(function (zn) {
+        var rPx = zn.rad * z;
+        ctx.fillStyle = zn.fill;
+        ctx.strokeStyle = zn.stroke;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath(); ctx.arc(c.x, c.y, rPx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.setLineDash([]);
+      });
+      if (z >= 26) {
+        ctx.font = 'bold 8.5px sans-serif';
+        ctx.fillStyle = isPaper ? '#991b1b' : '#fecaca';
+        ctx.textAlign = 'center';
+        ctx.fillText('0100-701: B0 / B1 / B2', c.x, c.y - src.r1 * z - 5);
+      }
+    });
+    ctx.restore();
+  }
+
+  function segIntersectsSegSimple(ax, ay, bx, by, cx, cy, dx, dy) {
+    var rX = bx - ax, rY = by - ay, sX = dx - cx, sY = dy - cy;
+    var denom = rX * sY - rY * sX;
+    if (Math.abs(denom) < 1e-6) return null;
+    var t = ((cx - ax) * sY - (cy - ay) * sX) / denom;
+    var u = ((cx - ax) * rY - (cy - ay) * rX) / denom;
+    if (t > 0.02 && t < 0.98 && u > 0.02 && u < 0.98) {
+      return { x: ax + t * rX, y: ay + t * rY };
+    }
+    return null;
+  }
+
+  function runV5NormAudits(p, fl) {
+    var checks = [];
+    var penalty = 0;
+
+    // 1. Bad-Schutzbereiche (DIN VDE 0100-701:2025-06)
+    var bathSources = getBathZoneSources(fl);
+    if (bathSources.length) {
+      var badDevs = 0;
+      (fl.devices || []).forEach(function (d) {
+        if (['sd', 'sd2', 'sd3', 'sd_ip44', 'sw', 'ssw', 'wsw', 'ksw', 'dimmer', 'uv', 'hv'].indexOf(d.type) < 0) return;
+        bathSources.forEach(function (src) {
+          var dist = Math.hypot(d.x - src.x, d.y - src.y);
+          if (dist < src.r2) badDevs++;
+        });
+      });
+      if (badDevs === 0) {
+        checks.push({ kind: 'ok', title: 'Bad-Schutzbereiche (DIN VDE 0100-701:2025-06) eingehalten', desc: 'Keine unzulässigen Steckdosen/Schalter in den Bereichen 0, 1 oder 2.' });
+      } else {
+        penalty += Math.min(20, badDevs * 10);
+        checks.push({ kind: 'fail', title: badDevs + ' Bauteil(e) im Bad-Schutzbereich 0/1/2 (VDE 0100-701:2025)', desc: 'In Bereichen 0/1/2 sind normale Schuko-Steckdosen unzulässig (RCD ≤ 30 mA & mind. IPX4/IPX7 beachten). Aktiviere „Ansicht → Bad-Schutzbereiche“.' });
+      }
+    }
+
+    // 2. VDE-AR-N 4100:2026-04 & § 14a EnWG (Dauerstrom & Steuerbarkeit > 4,2 kW)
+    var allDevs = [];
+    (p.floors || []).forEach(function (f) { (f.devices || []).forEach(function (d) { allDevs.push(d); }); });
+    var wallboxes = allDevs.filter(function (d) { return d.type === 'wallbox'; });
+    if (wallboxes.length > 0) {
+      checks.push({
+        kind: 'warn',
+        title: 'VDE-AR-N 4100:2026 & § 14a EnWG: ' + wallboxes.length + '× Wallbox (> 4,2 kW)',
+        desc: 'Dauerstrombetrieb! Zählerplatzverdrahtung 16 mm² (max. 44 A; bei 10 mm² max. 32 A), §-14a-Steuerbarkeit (RfZ/APZ/SMGW) & Gleichzeitigkeitsfaktor 1,0 vorsehen.'
+      });
+    }
+
+    // 3. MLAR Brandwand-Durchdringung (F90 ohne S90 Brandschott)
+    var f90Walls = (fl.walls || []).filter(function (w) { return w.type === 'fire_f90' || w.type === 'glass_fire'; });
+    if (f90Walls.length > 0) {
+      var schotts = (fl.devices || []).filter(function (d) { return d.type === 'brandschott' || (d.type === 'arch_ddb' && d.ddbS90); });
+      var unsealed = 0;
+      var lineSets = [].concat(fl.cables || [], fl.trays || []);
+      lineSets.forEach(function (ln) {
+        var pts = ln.pts || [[ln.x1, ln.y1], [ln.x2, ln.y2]];
+        for (var i = 0; i < pts.length - 1; i++) {
+          f90Walls.forEach(function (fw) {
+            var hit = segIntersectsSegSimple(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], fw.x1, fw.y1, fw.x2, fw.y2);
+            if (hit) {
+              var hasS90 = schotts.some(function (sc) { return Math.hypot(sc.x - hit.x, sc.y - hit.y) <= 0.85; });
+              if (!hasS90) unsealed++;
+            }
+          });
+        }
+      });
+      if (unsealed === 0) {
+        checks.push({ kind: 'ok', title: 'MLAR Brandabschnitte (F90 / S90) geprüft', desc: 'Keine ungeschotteten Leitungs- oder Trassendurchdringungen an Brandwänden erkannt.' });
+      } else {
+        penalty += Math.min(20, unsealed * 8);
+        checks.push({ kind: 'fail', title: unsealed + '× F90-Brandwand ohne Brandschott S90 gekreuzt (MLAR)', desc: 'An jeder Kabel-/Trassenkreuzung durch eine Brandwand F90 ein „Brandschott S90“ setzen!' });
+      }
+    }
+
+    // 4. DIN EN 50173 Permanent-Link-Grenze (90 m Kupfer-LAN)
+    var lanOver90 = 0;
+    (fl.cables || []).forEach(function (cab) {
+      if (cab.gw !== 'netz' || (cab.presetId && cab.presetId.indexOf('lwl') === 0)) return;
+      var l = polyLengthM(cab.pts || [[cab.x1, cab.y1], [cab.x2, cab.y2]]) + 3.0; // + Steiganteil
+      if (l > 90.0) lanOver90++;
+    });
+    if (lanOver90 > 0) {
+      penalty += 10;
+      checks.push({ kind: 'fail', title: lanOver90 + '× Kupfer-Netzwerkleitung > 90 m (DIN EN 50173)', desc: 'Permanent-Link überschreitet 90 m! Etagenverteiler oder Glasfaser (LWL OM4/OS2) einsetzen.' });
+    }
+
+    // 5. DIN 18015-2 Mindeststromkreise nach Wohnfläche (nur Wohnbau)
+    if (p.buildingType === 'wohnen') {
+      var totArea = 0;
+      (p.floors || []).forEach(function (f) { (f.rooms || []).forEach(function (r) { totArea += (r.area !== undefined ? r.area : (r.w * r.h)); }); });
+      var minCirc = totArea <= 50 ? 3 : (totArea <= 75 ? 4 : (totArea <= 100 ? 5 : (totArea <= 125 ? 6 : 7)));
+      var uvMod = buildDistributorModel(p, 'building');
+      var curCirc = (uvMod.circuits || []).length;
+      if (totArea > 10 && curCirc < minCirc) {
+        penalty += 6;
+        checks.push({ kind: 'warn', title: 'DIN 18015-2 Mindestausstattung: ' + curCirc + ' von ' + minCirc + ' Stromkreisen', desc: 'Bei ' + totArea.toFixed(0) + ' m² Wohnfläche empfiehlt DIN 18015-2 mind. ' + minCirc + ' Stromkreise und einen mind. 4-reihigen Verteiler.' });
+      }
+    }
+
+    return { checks: checks, penalty: penalty };
+  }
+
+  // -------------------------------------------------------------------------
+  // GAEB DA XML 3.3 EXPORT (.x83 – DEUTSCHER AUSSCHREIBUNGS- & AVA-STANDARD)
+  // -------------------------------------------------------------------------
+  function exportLvGaebXml33() {
+    var p = getProj();
+    var m = (typeof buildLvModel === 'function') ? buildLvModel(p, (document.getElementById('lvScopeSelect') && document.getElementById('lvScopeSelect').value) || 'building') : null;
+    if (!m || !m.sections || !m.sections.length) {
+      hudStatus.textContent = 'Keine LV-Positionen zum GAEB-Export vorhanden.';
+      return;
+    }
+    function escXml(s) {
+      return String(s === undefined || s === null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    var todayIso = new Date().toISOString().slice(0, 10);
+    var xml = [];
+    xml.push('<?xml version="1.0" encoding="UTF-8"?>');
+    xml.push('<GAEB xmlns="http://www.gaeb.de/GAEB_DA_XML/DA83/3.3">');
+    xml.push('  <GAEBInfo>');
+    xml.push('    <Version>3.3</Version>');
+    xml.push('    <VersDate>2023-01</VersDate>');
+    xml.push('    <Date>' + todayIso + '</Date>');
+    xml.push('    <ProgSystem>Installationsplaner Pro v5.0.0</ProgSystem>');
+    xml.push('    <ProgName>Installationsplaner Pro</ProgName>');
+    xml.push('  </GAEBInfo>');
+    xml.push('  <PrjInfo>');
+    xml.push('    <NamePrj>' + escXml(p.title || 'Elektro-Projekt') + '</NamePrj>');
+    xml.push('    <LblPrj>' + escXml((p.lvConfig && p.lvConfig.offerNo) || 'LV-01') + '</LblPrj>');
+    xml.push('    <Cur>EUR</Cur>');
+    xml.push('    <CurLbl>Euro</CurLbl>');
+    xml.push('  </PrjInfo>');
+    xml.push('  <Award>');
+    xml.push('    <DP>83</DP>');
+    xml.push('    <AwardInfo><Cur>EUR</Cur><CurLbl>Euro</CurLbl></AwardInfo>');
+    xml.push('    <BoQ ID="BOQ1">');
+    xml.push('      <BoQInfo>');
+    xml.push('        <Name>' + escXml(p.title || 'Leistungsverzeichnis') + '</Name>');
+    xml.push('        <LblBoQ>Elektro- und Sicherheitstechnik</LblBoQ>');
+    xml.push('        <Date>' + todayIso + '</Date>');
+    xml.push('        <BoQBkdn><Type>BoQLevel</Type><Length>2</Length><Num>Yes</Num></BoQBkdn>');
+    xml.push('        <BoQBkdn><Type>Item</Type><Length>4</Length><Num>Yes</Num></BoQBkdn>');
+    xml.push('      </BoQInfo>');
+    xml.push('      <BoQBody>');
+
+    m.sections.forEach(function (sec, sIdx) {
+      var tNum = String(sIdx + 1).padStart(2, '0');
+      xml.push('        <BoQCtgy ID="T' + tNum + '" RNoPart="' + tNum + '">');
+      xml.push('          <LblTx><p><span>' + escXml(sec.title) + '</span></p></LblTx>');
+      xml.push('          <BoQBody><Itemlist>');
+      sec.items.forEach(function (it, iIdx) {
+        var pNum = String((iIdx + 1) * 10).padStart(4, '0');
+        xml.push('            <Item ID="P' + tNum + '_' + pNum + '" RNoPart="' + pNum + '">');
+        xml.push('              <Qty>' + Number(it.qty || 0).toFixed(2) + '</Qty>');
+        xml.push('              <QU>' + escXml(it.unit || 'Stk') + '</QU>');
+        xml.push('              <UP>' + Number(it.ep || 0).toFixed(2) + '</UP>');
+        xml.push('              <IT>' + Number(it.gp || 0).toFixed(2) + '</IT>');
+        xml.push('              <Description><CompleteText><OutlineText><OutlTxt><TextOutlTxt><p><span>' + escXml(it.name) + '</span></p></TextOutlTxt></OutlTxt></OutlineText></CompleteText></Description>');
+        xml.push('            </Item>');
+      });
+      xml.push('          </Itemlist></BoQBody>');
+      xml.push('          <Totals><Total>' + Number(sec.sumNet || 0).toFixed(2) + '</Total></Totals>');
+      xml.push('        </BoQCtgy>');
+    });
+
+    xml.push('      </BoQBody>');
+    xml.push('      <Totals>');
+    xml.push('        <Total>' + Number(m.finalNet || 0).toFixed(2) + '</Total>');
+    xml.push('        <VAT>' + Number(m.vatPct || 19).toFixed(2) + '</VAT>');
+    xml.push('        <TotalNet>' + Number(m.finalNet || 0).toFixed(2) + '</TotalNet>');
+    xml.push('        <TotalGross>' + Number(m.finalGross || 0).toFixed(2) + '</TotalGross>');
+    xml.push('      </Totals>');
+    xml.push('    </BoQ>');
+    xml.push('  </Award>');
+    xml.push('</GAEB>');
+
+    var blob = new Blob([xml.join('\r\n')], { type: 'application/xml;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = (p.title || 'Projekt').replace(/[^a-z0-9_-]/gi, '_') + '_GAEB33.x83';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    hudStatus.textContent = '📄 GAEB DA XML 3.3 (.x83) erfolgreich exportiert ✓';
+  }
+
+  (function initV50Modules() {
+    var bBath = document.getElementById('btnToggleBathZones');
+    if (bBath) bBath.onclick = toggleBathZones2D;
+    var bGaeb = document.getElementById('btnLvGaeb');
+    if (bGaeb) bGaeb.onclick = exportLvGaebXml33;
   })();
 
   document.body.classList.add('view-2d');
